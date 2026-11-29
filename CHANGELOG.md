@@ -1,3 +1,10 @@
+## 1.9.7
+
+**New Features**
+- Added YouTube Music Library browsing (`YTMusic.getLibraryPage`, `LibraryParser`, `LibraryPageResult`, `LibraryFilterChip`, `LibrarySortOption`, and `feMusicLibrary*` / `feMusicLiked*` constants).
+- Added library mutations: `rateSong`, `ratePlaylist`, `setArtistSubscription`, `getAddToPlaylistTargets`, `createPlaylist`, `addVideosToPlaylist`, `removeVideoFromPlaylist`, `renamePlaylist`, and `deletePlaylist`.
+- Added `VideoDetailed.setVideoId`, `ArtistFull.isSubscribed`, `AlbumFull.isSaved`, `PlaylistFull.isSaved`, `PlaylistFull.isEditable`, and `context.user.onBehalfOfUser` support for authenticated requests.
+
 ## 1.9.6
 
 **Fixes**

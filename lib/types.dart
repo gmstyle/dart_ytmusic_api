@@ -298,6 +298,10 @@ class VideoDetailed with HasArtists implements SearchResult {
   /// present. Defaults to `true` when the signal is absent.
   final bool isPlayable;
 
+  /// Playlist item token (`playlistItemData.setVideoId`) used to remove or
+  /// reorder this entry in an editable YouTube Music playlist.
+  final String? setVideoId;
+
   VideoDetailed({
     required this.type,
     required this.videoId,
@@ -309,6 +313,7 @@ class VideoDetailed with HasArtists implements SearchResult {
     this.viewCount,
     this.isExplicit = false,
     this.isPlayable = true,
+    this.setVideoId,
   }) : artists = coalesceArtists(artists: artists, artist: artist);
 
   VideoDetailed.fromMap(Map<String, dynamic> map)
@@ -322,7 +327,8 @@ class VideoDetailed with HasArtists implements SearchResult {
           .toList(),
       viewCount = map['viewCount'] as String?,
       isExplicit = map['isExplicit'] as bool? ?? false,
-      isPlayable = map['isPlayable'] as bool? ?? true;
+      isPlayable = map['isPlayable'] as bool? ?? true,
+      setVideoId = map['setVideoId'] as String?;
 }
 
 class ArtistDetailed implements SearchResult {
@@ -577,6 +583,9 @@ class ArtistFull implements SearchResult {
   /// Watch playlist id for artist shuffle (`RDAO…`), from the header shuffle button.
   final String? shuffleId;
 
+  /// Whether the signed-in viewer is subscribed to this artist, or `null` when unknown/guest.
+  final bool? isSubscribed;
+
   ArtistFull({
     required this.artistId,
     required this.name,
@@ -595,6 +604,7 @@ class ArtistFull implements SearchResult {
     this.channelId,
     this.radioId,
     this.shuffleId,
+    this.isSubscribed,
   });
 
   ArtistFull.fromMap(Map<String, dynamic> map)
@@ -628,7 +638,8 @@ class ArtistFull implements SearchResult {
       description = map['description'] as String?,
       channelId = map['channelId'] as String?,
       radioId = map['radioId'] as String?,
-      shuffleId = map['shuffleId'] as String?;
+      shuffleId = map['shuffleId'] as String?,
+      isSubscribed = map['isSubscribed'] as bool?;
 }
 
 class AlbumFull with HasArtists {
@@ -649,6 +660,9 @@ class AlbumFull with HasArtists {
   /// The album description shown on its YouTube Music page, if any.
   final String? description;
 
+  /// Whether this album is saved in the signed-in viewer's library, or `null` when unknown.
+  final bool? isSaved;
+
   AlbumFull({
     required this.type,
     required this.albumId,
@@ -662,6 +676,7 @@ class AlbumFull with HasArtists {
     required this.relatedReleases,
     this.isExplicit = false,
     this.description,
+    this.isSaved,
   }) : artists = coalesceArtists(artists: artists, artist: artist);
 
   AlbumFull.fromMap(Map<String, dynamic> map)
@@ -683,7 +698,8 @@ class AlbumFull with HasArtists {
                 .toList()
           : [],
       isExplicit = map['isExplicit'] as bool? ?? false,
-      description = map['description'] as String?;
+      description = map['description'] as String?,
+      isSaved = map['isSaved'] as bool?;
 }
 
 class PlaylistFull with HasArtists {
@@ -704,6 +720,12 @@ class PlaylistFull with HasArtists {
   /// Tracks loaded with the playlist (first page + continuations up to [YTMusic.getPlaylist] limit).
   final List<VideoDetailed> tracks;
 
+  /// Whether this playlist is saved in the signed-in viewer's library, or `null` when unknown.
+  final bool? isSaved;
+
+  /// Whether the signed-in viewer owns/can edit this playlist.
+  final bool isEditable;
+
   PlaylistFull({
     required this.type,
     required this.playlistId,
@@ -715,6 +737,8 @@ class PlaylistFull with HasArtists {
     this.isExplicit = false,
     this.description,
     this.tracks = const [],
+    this.isSaved,
+    this.isEditable = false,
   }) : artists = coalesceArtists(artists: artists, artist: artist);
 
   // Construtor nomeado para criar uma PlaylistFull a partir de um mapa
@@ -733,7 +757,9 @@ class PlaylistFull with HasArtists {
           ? (map['tracks'] as List)
                 .map((item) => VideoDetailed.fromMap(item))
                 .toList()
-          : const [];
+          : const [],
+      isSaved = map['isSaved'] as bool?,
+      isEditable = map['isEditable'] as bool? ?? false;
 }
 
 // SearchResult é uma union de vários tipos, então é uma interface
@@ -1306,4 +1332,109 @@ class AccountInfo {
   @override
   String toString() =>
       'AccountInfo(name: $name, email: $email, channelHandle: $channelHandle)';
+}
+
+/// Filter chip on a YouTube Music Library page (`FEmusic_library_landing` / sibling feeds).
+class LibraryFilterChip {
+  final String title;
+  final String browseId;
+  final String? params;
+  final bool isSelected;
+
+  const LibraryFilterChip({
+    required this.title,
+    required this.browseId,
+    this.params,
+    this.isSelected = false,
+  });
+
+  factory LibraryFilterChip.fromMap(Map<String, dynamic> map) {
+    return LibraryFilterChip(
+      title: map['title'] as String? ?? '',
+      browseId: map['browseId'] as String? ?? '',
+      params: map['params'] as String?,
+      isSelected: map['isSelected'] as bool? ?? false,
+    );
+  }
+}
+
+/// Sort option on a YouTube Music Library page (`musicSortFilterButtonRenderer`).
+class LibrarySortOption {
+  final String title;
+  final String continuation;
+  final bool isSelected;
+
+  const LibrarySortOption({
+    required this.title,
+    required this.continuation,
+    this.isSelected = false,
+  });
+
+  factory LibrarySortOption.fromMap(Map<String, dynamic> map) {
+    return LibrarySortOption(
+      title: map['title'] as String? ?? '',
+      continuation: map['continuation'] as String? ?? '',
+      isSelected: map['isSelected'] as bool? ?? false,
+    );
+  }
+}
+
+/// Parsed page from a YouTube Music Library browse or continuation request.
+class LibraryPageResult {
+  /// Parsed catalog items (`PlaylistDetailed`, `AlbumDetailed`, `ArtistDetailed`,
+  /// `SongDetailed`, `VideoDetailed`, `PodcastDetailed`, `EpisodeDetailed`).
+  final List<Object> items;
+  final List<LibraryFilterChip> chips;
+  final List<LibrarySortOption> sortOptions;
+  final String? continuation;
+
+  const LibraryPageResult({
+    required this.items,
+    this.chips = const [],
+    this.sortOptions = const [],
+    this.continuation,
+  });
+
+  factory LibraryPageResult.fromMap(Map<String, dynamic> map) {
+    return LibraryPageResult(
+      items: List<Object>.from(map['items'] as List? ?? const []),
+      chips: (map['chips'] as List? ?? const [])
+          .whereType<Map>()
+          .map((m) => LibraryFilterChip.fromMap(Map<String, dynamic>.from(m)))
+          .toList(),
+      sortOptions: (map['sortOptions'] as List? ?? const [])
+          .whereType<Map>()
+          .map((m) => LibrarySortOption.fromMap(Map<String, dynamic>.from(m)))
+          .toList(),
+      continuation: map['continuation'] as String?,
+    );
+  }
+}
+
+/// One of the signed-in viewer's own playlists returned by `playlist/get_add_to_playlist`.
+class PlaylistAddTarget {
+  final String playlistId;
+  final String title;
+
+  /// `PUBLIC`, `UNLISTED`, `PRIVATE`, or `null` when omitted.
+  final String? privacy;
+
+  /// Whether this playlist already holds the queried video.
+  final bool containsVideo;
+
+  const PlaylistAddTarget({
+    required this.playlistId,
+    required this.title,
+    this.privacy,
+    this.containsVideo = false,
+  });
+
+  factory PlaylistAddTarget.fromMap(Map<String, dynamic> map) {
+    return PlaylistAddTarget(
+      playlistId: map['playlistId'] as String? ?? '',
+      title: map['title'] as String? ?? '',
+      privacy: map['privacy'] as String?,
+      containsVideo: map['containsVideo'] as bool? ?? false,
+    );
+  }
 }

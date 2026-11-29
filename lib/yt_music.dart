@@ -6,6 +6,7 @@ import 'package:dart_ytmusic_api/enums.dart';
 import 'package:dart_ytmusic_api/parsers/album_parser.dart';
 import 'package:dart_ytmusic_api/parsers/artist_parser.dart';
 import 'package:dart_ytmusic_api/parsers/explore_parser.dart';
+import 'package:dart_ytmusic_api/parsers/library_parser.dart';
 import 'package:dart_ytmusic_api/parsers/parser.dart';
 import 'package:dart_ytmusic_api/parsers/playlist_parser.dart';
 import 'package:dart_ytmusic_api/parsers/podcast_parser.dart';
@@ -439,6 +440,7 @@ class YTMusic {
       "X-YouTube-Utc-Offset": utcOffsetMinutes.toString(),
     };
 
+    var hasAuthorization = false;
     if (!isAndroidMusic) {
       final cookieMap = await _loadCookiesForRequest(uri);
       final cookieString = formatCookieHeader(cookieMap);
@@ -452,6 +454,7 @@ class YTMusic {
         userSessionId: config['USER_SESSION_ID'],
       );
       if (auth != null) {
+        hasAuthorization = true;
         headers['Authorization'] = auth;
         headers['X-Youtube-Bootstrap-Logged-In'] = 'true';
         final sessionIndex = config['SESSION_INDEX'];
@@ -465,6 +468,11 @@ class YTMusic {
         }
       }
     }
+
+    final dataSyncId = config['DATASYNC_ID'] ?? '';
+    final onBehalfOfUser = dataSyncId.isNotEmpty
+        ? dataSyncId.split('||').first.trim()
+        : '';
 
     final requestBody = {
       "context": {
@@ -508,7 +516,11 @@ class YTMusic {
           ],
           "sessionIndex": {},
         },
-        "user": {"enableSafetyMode": false},
+        "user": {
+          "enableSafetyMode": false,
+          if (hasAuthorization && onBehalfOfUser.isNotEmpty)
+            "onBehalfOfUser": onBehalfOfUser,
+        },
       },
       ...body,
     };
@@ -1608,6 +1620,239 @@ class YTMusic {
     final user = UserParser.parse(data, channelId);
     final fromPage = UserParser.parseVideosGrid(data, channelId, user.name);
     return fromPage.isNotEmpty ? fromPage : user.videos;
+  }
+
+  /// Fetches one page of the signed-in user's YouTube Music Library.
+  ///
+  /// Defaults to [feMusicLibraryLanding]. Pass [continuation] for next-page or
+  /// sort-reload tokens returned in [LibraryPageResult].
+  Future<LibraryPageResult> getLibraryPage({
+    String browseId = feMusicLibraryLanding,
+    String? params,
+    String? continuation,
+  }) async {
+    final body = <String, dynamic>{};
+    if (continuation != null && continuation.isNotEmpty) {
+      body['continuation'] = continuation;
+    } else {
+      body['browseId'] = browseId;
+      if (params != null && params.isNotEmpty) {
+        body['params'] = params;
+      }
+    }
+    final data = await constructRequest('browse', body: body);
+    return LibraryParser.parsePage(data);
+  }
+
+  /// Lists the signed-in user's playlists available to add [videoId] into.
+  Future<List<PlaylistAddTarget>> getAddToPlaylistTargets(
+    String videoId,
+  ) async {
+    _validateVideoId(videoId);
+    final data = await constructRequest(
+      'playlist/get_add_to_playlist',
+      body: {
+        'videoIds': [videoId],
+        'excludeWatchLater': true,
+      },
+    );
+    return LibraryParser.parseAddToPlaylistTargets(data);
+  }
+
+  /// Sets the signed-in user's rating (`like`, `dislike`, `indifferent`) on [videoId].
+  Future<void> rateSong(String videoId, LikeStatus status) async {
+    _validateVideoId(videoId);
+    await constructRequest(
+      _likeEndpointFor(status),
+      body: {
+        'target': {'videoId': videoId},
+      },
+    );
+  }
+
+  /// Saves (`LikeStatus.like`) or removes (`LikeStatus.indifferent`) a playlist,
+  /// album (via its `playlistId`), or podcast in the user's YouTube Music Library.
+  Future<void> ratePlaylist(String playlistId, LikeStatus status) async {
+    final normalized = _normalizePlaylistId(playlistId);
+    if (normalized.isEmpty) {
+      throw ArgumentError.value(playlistId, 'playlistId', 'Must not be empty');
+    }
+    await constructRequest(
+      _likeEndpointFor(status),
+      body: {
+        'target': {'playlistId': normalized},
+      },
+    );
+  }
+
+  /// Subscribes (`subscribed: true`) or unsubscribes (`subscribed: false`) from an artist channel.
+  Future<void> setArtistSubscription(
+    String channelId, {
+    required bool subscribed,
+  }) async {
+    final normalized = _normalizeChannelId(channelId);
+    if (normalized.isEmpty) {
+      throw ArgumentError.value(channelId, 'channelId', 'Must not be empty');
+    }
+    await constructRequest(
+      subscribed ? 'subscription/subscribe' : 'subscription/unsubscribe',
+      body: {
+        'channelIds': [normalized],
+        'params': subscribed ? 'EgIIAhgA' : 'CgIIAhgA',
+      },
+    );
+  }
+
+  /// Creates a new YouTube Music playlist and returns its `playlistId`.
+  Future<String> createPlaylist(
+    String title, {
+    PlaylistPrivacy privacy = PlaylistPrivacy.private,
+    List<String> videoIds = const [],
+    String? description,
+  }) async {
+    final trimmed = title.trim();
+    if (trimmed.isEmpty) {
+      throw ArgumentError.value(title, 'title', 'Must not be empty');
+    }
+    final data = await constructRequest(
+      'playlist/create',
+      body: {
+        'title': trimmed,
+        'privacyStatus': privacy.wireValue,
+        if (videoIds.isNotEmpty) 'videoIds': videoIds,
+        if (description != null && description.isNotEmpty)
+          'description': description,
+      },
+    );
+    _requireMutationSucceeded(data, 'playlist/create');
+    final playlistId =
+        (data is Map ? data['playlistId'] as String? : null) ??
+        traverseString(data, ['playlist', 'playlistId']);
+    if (playlistId == null || playlistId.isEmpty) {
+      throw Exception('playlist/create answered without a playlistId');
+    }
+    return playlistId;
+  }
+
+  /// Appends [videoIds] to an owned YouTube Music playlist.
+  Future<void> addVideosToPlaylist(
+    String playlistId,
+    List<String> videoIds,
+  ) async {
+    final normalized = _normalizePlaylistId(playlistId);
+    if (normalized.isEmpty) {
+      throw ArgumentError.value(playlistId, 'playlistId', 'Must not be empty');
+    }
+    if (videoIds.isEmpty) {
+      throw ArgumentError.value(videoIds, 'videoIds', 'Must not be empty');
+    }
+    final data = await constructRequest(
+      'browse/edit_playlist',
+      body: {
+        'playlistId': normalized,
+        'actions': [
+          for (final videoId in videoIds)
+            {'action': 'ACTION_ADD_VIDEO', 'addedVideoId': videoId},
+        ],
+      },
+    );
+    _requireMutationSucceeded(data, 'browse/edit_playlist');
+  }
+
+  /// Removes an item from an owned YouTube Music playlist using its [setVideoId].
+  Future<void> removeVideoFromPlaylist(
+    String playlistId, {
+    required String setVideoId,
+    String? videoId,
+  }) async {
+    final normalized = _normalizePlaylistId(playlistId);
+    if (normalized.isEmpty) {
+      throw ArgumentError.value(playlistId, 'playlistId', 'Must not be empty');
+    }
+    if (setVideoId.isEmpty) {
+      throw ArgumentError.value(setVideoId, 'setVideoId', 'Must not be empty');
+    }
+    final data = await constructRequest(
+      'browse/edit_playlist',
+      body: {
+        'playlistId': normalized,
+        'actions': [
+          {
+            'action': 'ACTION_REMOVE_VIDEO',
+            'setVideoId': setVideoId,
+            if (videoId != null && videoId.isNotEmpty)
+              'removedVideoId': videoId,
+          },
+        ],
+      },
+    );
+    _requireMutationSucceeded(data, 'browse/edit_playlist');
+  }
+
+  /// Renames an owned YouTube Music playlist.
+  Future<void> renamePlaylist(String playlistId, String title) async {
+    final normalized = _normalizePlaylistId(playlistId);
+    final trimmed = title.trim();
+    if (normalized.isEmpty) {
+      throw ArgumentError.value(playlistId, 'playlistId', 'Must not be empty');
+    }
+    if (trimmed.isEmpty) {
+      throw ArgumentError.value(title, 'title', 'Must not be empty');
+    }
+    final data = await constructRequest(
+      'browse/edit_playlist',
+      body: {
+        'playlistId': normalized,
+        'actions': [
+          {'action': 'ACTION_SET_PLAYLIST_NAME', 'playlistName': trimmed},
+        ],
+      },
+    );
+    _requireMutationSucceeded(data, 'browse/edit_playlist');
+  }
+
+  /// Deletes an owned YouTube Music playlist.
+  Future<void> deletePlaylist(String playlistId) async {
+    final normalized = _normalizePlaylistId(playlistId);
+    if (normalized.isEmpty) {
+      throw ArgumentError.value(playlistId, 'playlistId', 'Must not be empty');
+    }
+    final data = await constructRequest(
+      'playlist/delete',
+      body: {'playlistId': normalized},
+    );
+    _requireMutationSucceeded(data, 'playlist/delete');
+  }
+
+  static void _validateVideoId(String videoId) {
+    if (!RegExp(r'^[a-zA-Z0-9_-]{11}$').hasMatch(videoId)) {
+      throw ArgumentError.value(videoId, 'videoId', 'Invalid videoId');
+    }
+  }
+
+  static String _likeEndpointFor(LikeStatus status) => switch (status) {
+    LikeStatus.like => 'like/like',
+    LikeStatus.dislike => 'like/dislike',
+    LikeStatus.indifferent => 'like/removelike',
+  };
+
+  static String _normalizePlaylistId(String id) {
+    if (id.startsWith('VL')) return id.substring(2);
+    if (id.startsWith('MPSP')) return id.substring(4);
+    return id;
+  }
+
+  static String _normalizeChannelId(String id) {
+    if (id.startsWith('MPLA')) return id.substring(4);
+    return id;
+  }
+
+  static void _requireMutationSucceeded(dynamic response, String operation) {
+    if (response is Map &&
+        response['status'] is String &&
+        response['status'] != 'STATUS_SUCCEEDED') {
+      throw Exception('$operation failed: ${response['status']}');
+    }
   }
 
   @Deprecated('Use getHome() instead, which also provides available chips.')

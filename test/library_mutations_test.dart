@@ -1,0 +1,187 @@
+import 'dart:convert';
+
+import 'package:cookie_jar/cookie_jar.dart';
+import 'package:dart_ytmusic_api/dart_ytmusic_api.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:test/test.dart';
+
+class _CapturedRequest {
+  final String path;
+  final Map<String, String> headers;
+  final Map<String, dynamic> body;
+
+  _CapturedRequest(this.path, this.headers, this.body);
+}
+
+Future<({YTMusic yt, List<_CapturedRequest> requests})> _createAuthenticatedYt({
+  Map<String, dynamic> Function(String path, Map<String, dynamic> body)?
+  responder,
+}) async {
+  final requests = <_CapturedRequest>[];
+  final mock = MockClient((req) async {
+    final body = req.body.isEmpty
+        ? <String, dynamic>{}
+        : Map<String, dynamic>.from(jsonDecode(req.body) as Map);
+    requests.add(_CapturedRequest(req.url.path, req.headers, body));
+    final payload =
+        responder?.call(req.url.path, body) ?? {'status': 'STATUS_SUCCEEDED'};
+    return http.Response(jsonEncode(payload), 200);
+  });
+
+  final jar = CookieJar();
+  await applyAuthCookies(jar, [
+    Cookie('SAPISID', 'test_sapisid')..domain = '.youtube.com',
+    Cookie('LOGIN_INFO', 'test_login')..domain = '.youtube.com',
+  ]);
+
+  final yt = YTMusic.withClient(httpClient: mock, cookieJar: jar);
+  const html = '''
+<html><head><script>
+ytcfg.set({"INNERTUBE_API_KEY":"AIzaTest","INNERTUBE_CLIENT_VERSION":"1.20260707.12.00","VISITOR_DATA":"CgtTest","USER_SESSION_ID":"9876","SESSION_INDEX":"0","DATASYNC_ID":"11223344||556677","LOGGED_IN":true,"GL":"IT","HL":"it"});
+</script></head><body></body></html>
+''';
+  await yt.initialize(ytMusicHomeRawHtml: html);
+  return (yt: yt, requests: requests);
+}
+
+void main() {
+  group('YTMusic authenticated library requests & mutations', () {
+    test('sends SAPISIDHASH Authorization and onBehalfOfUser', () async {
+      final ctx = await _createAuthenticatedYt();
+      await ctx.yt.rateSong('dQw4w9WgXcQ', LikeStatus.like);
+
+      expect(ctx.requests, hasLength(1));
+      final req = ctx.requests.single;
+      expect(req.path, '/youtubei/v1/like/like');
+      expect(req.headers['Authorization'], startsWith('SAPISIDHASH '));
+      expect(req.headers['X-Youtube-Bootstrap-Logged-In'], 'true');
+      expect(req.body['context']['user']['onBehalfOfUser'], '11223344');
+      expect(req.body['target'], {'videoId': 'dQw4w9WgXcQ'});
+    });
+
+    test(
+      'rateSong validates videoId and routes all LikeStatus endpoints',
+      () async {
+        final ctx = await _createAuthenticatedYt();
+
+        await expectLater(
+          () => ctx.yt.rateSong('bad', LikeStatus.like),
+          throwsArgumentError,
+        );
+
+        await ctx.yt.rateSong('dQw4w9WgXcQ', LikeStatus.dislike);
+        await ctx.yt.rateSong('dQw4w9WgXcQ', LikeStatus.indifferent);
+
+        expect(ctx.requests.map((r) => r.path), [
+          '/youtubei/v1/like/dislike',
+          '/youtubei/v1/like/removelike',
+        ]);
+      },
+    );
+
+    test('ratePlaylist strips VL and MPSP prefixes', () async {
+      final ctx = await _createAuthenticatedYt();
+
+      await ctx.yt.ratePlaylist('VLPL_123', LikeStatus.like);
+      await ctx.yt.ratePlaylist('MPSPPL_456', LikeStatus.indifferent);
+
+      expect(ctx.requests[0].path, '/youtubei/v1/like/like');
+      expect(ctx.requests[0].body['target'], {'playlistId': 'PL_123'});
+      expect(ctx.requests[1].path, '/youtubei/v1/like/removelike');
+      expect(ctx.requests[1].body['target'], {'playlistId': 'PL_456'});
+    });
+
+    test(
+      'setArtistSubscription strips MPLA and sends subscribe/unsubscribe params',
+      () async {
+        final ctx = await _createAuthenticatedYt();
+
+        await ctx.yt.setArtistSubscription('MPLAUC_artist_1', subscribed: true);
+        await ctx.yt.setArtistSubscription('UC_artist_1', subscribed: false);
+
+        expect(ctx.requests[0].path, '/youtubei/v1/subscription/subscribe');
+        expect(ctx.requests[0].body['channelIds'], ['UC_artist_1']);
+        expect(ctx.requests[0].body['params'], 'EgIIAhgA');
+
+        expect(ctx.requests[1].path, '/youtubei/v1/subscription/unsubscribe');
+        expect(ctx.requests[1].body['channelIds'], ['UC_artist_1']);
+        expect(ctx.requests[1].body['params'], 'CgIIAhgA');
+      },
+    );
+
+    test('playlist lifecycle: create, add, remove, rename, delete', () async {
+      final ctx = await _createAuthenticatedYt(
+        responder: (path, body) {
+          if (path.endsWith('playlist/create')) {
+            return {'status': 'STATUS_SUCCEEDED', 'playlistId': 'PL_CREATED'};
+          }
+          return {'status': 'STATUS_SUCCEEDED'};
+        },
+      );
+
+      final createdId = await ctx.yt.createPlaylist(
+        'My Mix',
+        privacy: PlaylistPrivacy.unlisted,
+        videoIds: const ['dQw4w9WgXcQ'],
+      );
+      expect(createdId, 'PL_CREATED');
+      expect(ctx.requests[0].path, '/youtubei/v1/playlist/create');
+      expect(ctx.requests[0].body['privacyStatus'], 'UNLISTED');
+      expect(ctx.requests[0].body['videoIds'], ['dQw4w9WgXcQ']);
+
+      await ctx.yt.addVideosToPlaylist('VLPL_CREATED', const ['abc12345678']);
+      expect(ctx.requests[1].path, '/youtubei/v1/browse/edit_playlist');
+      expect(ctx.requests[1].body['playlistId'], 'PL_CREATED');
+      expect(ctx.requests[1].body['actions'], [
+        {'action': 'ACTION_ADD_VIDEO', 'addedVideoId': 'abc12345678'},
+      ]);
+
+      await ctx.yt.removeVideoFromPlaylist(
+        'VLPL_CREATED',
+        setVideoId: 'SET_1',
+        videoId: 'abc12345678',
+      );
+      expect(ctx.requests[2].body['actions'], [
+        {
+          'action': 'ACTION_REMOVE_VIDEO',
+          'setVideoId': 'SET_1',
+          'removedVideoId': 'abc12345678',
+        },
+      ]);
+
+      await ctx.yt.renamePlaylist('VLPL_CREATED', 'Renamed Mix');
+      expect(ctx.requests[3].body['actions'], [
+        {'action': 'ACTION_SET_PLAYLIST_NAME', 'playlistName': 'Renamed Mix'},
+      ]);
+
+      await ctx.yt.deletePlaylist('VLPL_CREATED');
+      expect(ctx.requests[4].path, '/youtubei/v1/playlist/delete');
+      expect(ctx.requests[4].body['playlistId'], 'PL_CREATED');
+    });
+
+    test('throws when mutation returns non-succeeded status', () async {
+      final ctx = await _createAuthenticatedYt(
+        responder: (_, _) => {'status': 'STATUS_FAILED'},
+      );
+
+      await expectLater(
+        () => ctx.yt.renamePlaylist('PL_1', 'Test'),
+        throwsException,
+      );
+    });
+
+    test('getLibraryPage sends browseId and continuation properly', () async {
+      final ctx = await _createAuthenticatedYt(
+        responder: (_, _) => {'contents': {}},
+      );
+
+      await ctx.yt.getLibraryPage();
+      await ctx.yt.getLibraryPage(continuation: 'cont_tok');
+
+      expect(ctx.requests[0].path, '/youtubei/v1/browse');
+      expect(ctx.requests[0].body['browseId'], feMusicLibraryLanding);
+      expect(ctx.requests[1].body['continuation'], 'cont_tok');
+    });
+  });
+}

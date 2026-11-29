@@ -63,3 +63,39 @@ bool hasExplicitBadge(dynamic data) {
 
   return false;
 }
+
+/// Extracts whether an album or playlist header reports a saved/liked state.
+///
+/// Returns `null` when the response carries no library-toggle or like button
+/// (for example on unauthenticated guest responses).
+bool? parseHeaderSavedState(dynamic data) {
+  final headers = [
+    ...traverseList(data, ['musicResponsiveHeaderRenderer']),
+    ...traverseList(data, ['musicDetailHeaderRenderer']),
+    ...traverseList(data, ['musicEditablePlaylistDetailHeaderRenderer']),
+  ];
+  final searchRoots = headers.isNotEmpty ? headers : [data];
+
+  for (final root in searchRoots) {
+    for (final btn in traverseList(root, ['toggleButtonRenderer'])) {
+      if (btn is! Map) continue;
+      final iconType =
+          traverseString(btn, ['defaultIcon', 'iconType']) ??
+          traverseString(btn, ['toggledIcon', 'iconType']) ??
+          '';
+      if (iconType.contains('LIBRARY') ||
+          iconType.contains('BOOKMARK') ||
+          iconType.contains('ADD') ||
+          iconType.contains('LIKE')) {
+        final isToggled = btn['isToggled'];
+        if (isToggled is bool) return isToggled;
+      }
+    }
+    for (final btn in traverseList(root, ['likeButtonRenderer'])) {
+      if (btn is! Map) continue;
+      final status = btn['likeStatus'];
+      if (status is String) return status == 'LIKE';
+    }
+  }
+  return null;
+}

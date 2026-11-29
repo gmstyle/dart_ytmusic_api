@@ -101,6 +101,15 @@ class ArtistParser {
       allFeaturedContents.addAll(parseCarouselContents(c));
     }
 
+    final subButton = traverse(data, [
+      "header",
+      "subscriptionButton",
+      "subscribeButtonRenderer",
+    ]);
+    final isSubscribed = subButton is Map && subButton["subscribed"] is bool
+        ? subButton["subscribed"] as bool
+        : null;
+
     return ArtistFull(
       name: artistBasic.name,
       type: "ARTIST",
@@ -170,6 +179,7 @@ class ArtistParser {
         "watchEndpoint",
         "playlistId",
       ]),
+      isSubscribed: isSubscribed,
     );
   }
 

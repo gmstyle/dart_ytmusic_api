@@ -199,6 +199,7 @@ class VideoParser {
       ]).map((item) => ThumbnailFull.fromMap(item)).toList(),
       isExplicit: hasExplicitBadge(item),
       isPlayable: !isGreyedOutItem(item),
+      setVideoId: traverseString(item, ["playlistItemData", "setVideoId"]),
     );
   }
 }

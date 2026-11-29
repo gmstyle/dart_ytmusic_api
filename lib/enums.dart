@@ -21,6 +21,27 @@ const String feMusicMoodsAndGenres = "FEmusic_moods_and_genres";
 const String feMusicMoodsAndGenresCategory =
     "FEmusic_moods_and_genres_category";
 const String feMusicNewReleases = "FEmusic_new_releases";
+const String feMusicLibraryLanding = "FEmusic_library_landing";
+const String feMusicLikedPlaylists = "FEmusic_liked_playlists";
+const String feMusicLikedVideos = "FEmusic_liked_videos";
+const String feMusicLikedAlbums = "FEmusic_liked_albums";
+const String feMusicLibraryArtists = "FEmusic_library_corpus_track_artists";
+const String feMusicLibrarySubscriptions = "FEmusic_library_corpus_artists";
+const String feMusicLibraryPodcasts = "FEmusic_library_non_music_audio_list";
+const String feMusicHistory = "FEmusic_history";
+
+/// Rating status for YouTube Music songs and playlists/albums.
+enum LikeStatus { like, dislike, indifferent }
+
+/// Visibility for newly created YouTube Music playlists.
+enum PlaylistPrivacy {
+  public('PUBLIC'),
+  unlisted('UNLISTED'),
+  private('PRIVATE');
+
+  const PlaylistPrivacy(this.wireValue);
+  final String wireValue;
+}
 
 const String androidClientName = 'ANDROID_MUSIC';
 const String androidClientVersion = '8.05.50';

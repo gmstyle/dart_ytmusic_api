@@ -56,6 +56,7 @@ class AlbumParser {
         traverse(data, ["musicResponsiveHeaderRenderer"]),
       ),
       description: _extractDescription(data),
+      isSaved: parseHeaderSavedState(data),
     );
   }
 
