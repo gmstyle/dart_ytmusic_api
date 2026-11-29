@@ -17,6 +17,8 @@ class _CapturedRequest {
 Future<({YTMusic yt, List<_CapturedRequest> requests})> _createAuthenticatedYt({
   Map<String, dynamic> Function(String path, Map<String, dynamic> body)?
   responder,
+  Map<String, dynamic> Function(Uri uri, Map<String, dynamic> body)?
+  uriResponder,
 }) async {
   final requests = <_CapturedRequest>[];
   final mock = MockClient((req) async {
@@ -25,7 +27,9 @@ Future<({YTMusic yt, List<_CapturedRequest> requests})> _createAuthenticatedYt({
         : Map<String, dynamic>.from(jsonDecode(req.body) as Map);
     requests.add(_CapturedRequest(req.url.path, req.headers, body));
     final payload =
-        responder?.call(req.url.path, body) ?? {'status': 'STATUS_SUCCEEDED'};
+        uriResponder?.call(req.url, body) ??
+        responder?.call(req.url.path, body) ??
+        {'status': 'STATUS_SUCCEEDED'};
     return http.Response(jsonEncode(payload), 200);
   });
 
@@ -183,5 +187,251 @@ void main() {
       expect(ctx.requests[0].body['browseId'], feMusicLibraryLanding);
       expect(ctx.requests[1].body['continuation'], 'cont_tok');
     });
+
+    test(
+      'getPlaylist ignores outer sectionListRenderer suggestion continuations when playlist shelf has no continuation',
+      () async {
+        final ctx = await _createAuthenticatedYt(
+          uriResponder: (uri, _) {
+            if (uri.queryParameters['continuation'] == 'suggestions_tok') {
+              return {
+                'continuationContents': {
+                  'sectionListContinuation': {
+                    'contents': [
+                      {
+                        'musicShelfRenderer': {
+                          'contents': [
+                            {
+                              'musicResponsiveListItemRenderer': {
+                                'playlistItemData': {'videoId': 'sug11111111'},
+                                'flexColumns': [
+                                  {
+                                    'musicResponsiveListItemFlexColumnRenderer':
+                                        {
+                                          'text': {
+                                            'runs': [
+                                              {'text': 'Suggested Song'},
+                                            ],
+                                          },
+                                        },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              };
+            }
+
+            return {
+              'contents': {
+                'twoColumnBrowseResultsRenderer': {
+                  'tabs': [
+                    {
+                      'tabRenderer': {
+                        'content': {
+                          'sectionListRenderer': {
+                            'contents': [
+                              {
+                                'musicEditablePlaylistDetailHeaderRenderer': {
+                                  'header': {
+                                    'musicResponsiveHeaderRenderer': {
+                                      'title': {
+                                        'runs': [
+                                          {'text': 'Empty Owned Playlist'},
+                                        ],
+                                      },
+                                      'secondSubtitle': {
+                                        'runs': [
+                                          {'text': '0 tracks'},
+                                        ],
+                                      },
+                                    },
+                                  },
+                                },
+                              },
+                            ],
+                          },
+                        },
+                      },
+                    },
+                  ],
+                  'secondaryContents': {
+                    'sectionListRenderer': {
+                      'contents': [
+                        {
+                          'musicPlaylistShelfRenderer': {
+                            'playlistId': 'PL_EMPTY',
+                            'contents': [],
+                          },
+                        },
+                      ],
+                      'continuations': [
+                        {
+                          'nextContinuationData': {
+                            'continuation': 'suggestions_tok',
+                          },
+                        },
+                      ],
+                    },
+                  },
+                },
+              },
+            };
+          },
+        );
+
+        final playlist = await ctx.yt.getPlaylist('PL_EMPTY');
+        expect(playlist.name, 'Empty Owned Playlist');
+        expect(playlist.isEditable, isTrue);
+        expect(playlist.videoCount, 0);
+        expect(playlist.tracks, isEmpty);
+        expect(ctx.requests, hasLength(1));
+      },
+    );
+
+    test(
+      'getPlaylist paginates musicPlaylistShelfRenderer continuationItemRenderer without mixing suggestions',
+      () async {
+        final ctx = await _createAuthenticatedYt(
+          uriResponder: (uri, _) {
+            final cont = uri.queryParameters['continuation'];
+            if (cont == 'shelf_page_2') {
+              return {
+                'onResponseReceivedActions': [
+                  {
+                    'appendContinuationItemsAction': {
+                      'continuationItems': [
+                        {
+                          'musicResponsiveListItemRenderer': {
+                            'playlistItemData': {
+                              'videoId': 'trk22222222',
+                              'setVideoId': 'SET_2',
+                            },
+                            'flexColumns': [
+                              {
+                                'musicResponsiveListItemFlexColumnRenderer': {
+                                  'text': {
+                                    'runs': [
+                                      {'text': 'Track Two'},
+                                    ],
+                                  },
+                                },
+                              },
+                            ],
+                          },
+                        },
+                      ],
+                    },
+                  },
+                ],
+              };
+            }
+
+            return {
+              'contents': {
+                'twoColumnBrowseResultsRenderer': {
+                  'tabs': [
+                    {
+                      'tabRenderer': {
+                        'content': {
+                          'sectionListRenderer': {
+                            'contents': [
+                              {
+                                'musicEditablePlaylistDetailHeaderRenderer': {
+                                  'header': {
+                                    'musicResponsiveHeaderRenderer': {
+                                      'title': {
+                                        'runs': [
+                                          {'text': 'My 2-Track Playlist'},
+                                        ],
+                                      },
+                                      'secondSubtitle': {
+                                        'runs': [
+                                          {'text': '2 tracks'},
+                                        ],
+                                      },
+                                    },
+                                  },
+                                },
+                              },
+                            ],
+                          },
+                        },
+                      },
+                    },
+                  ],
+                  'secondaryContents': {
+                    'sectionListRenderer': {
+                      'contents': [
+                        {
+                          'musicPlaylistShelfRenderer': {
+                            'playlistId': 'PL_TWO',
+                            'contents': [
+                              {
+                                'musicResponsiveListItemRenderer': {
+                                  'playlistItemData': {
+                                    'videoId': 'trk11111111',
+                                    'setVideoId': 'SET_1',
+                                  },
+                                  'flexColumns': [
+                                    {
+                                      'musicResponsiveListItemFlexColumnRenderer':
+                                          {
+                                            'text': {
+                                              'runs': [
+                                                {'text': 'Track One'},
+                                              ],
+                                            },
+                                          },
+                                    },
+                                  ],
+                                },
+                              },
+                              {
+                                'continuationItemRenderer': {
+                                  'continuationEndpoint': {
+                                    'continuationCommand': {
+                                      'token': 'shelf_page_2',
+                                    },
+                                  },
+                                },
+                              },
+                            ],
+                          },
+                        },
+                      ],
+                      'continuations': [
+                        {
+                          'nextContinuationData': {
+                            'continuation': 'suggestions_tok',
+                          },
+                        },
+                      ],
+                    },
+                  },
+                },
+              },
+            };
+          },
+        );
+
+        final playlist = await ctx.yt.getPlaylist('PL_TWO');
+        expect(playlist.name, 'My 2-Track Playlist');
+        expect(playlist.videoCount, 2);
+        expect(playlist.tracks.map((t) => t.videoId).toList(), [
+          'trk11111111',
+          'trk22222222',
+        ]);
+        expect(playlist.tracks.map((t) => t.setVideoId).toList(), [
+          'SET_1',
+          'SET_2',
+        ]);
+      },
+    );
   });
 }

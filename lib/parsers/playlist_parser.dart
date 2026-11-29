@@ -60,6 +60,75 @@ class PlaylistParser {
     ]).map(VideoParser.parsePlaylistVideo).whereType<VideoDetailed>().toList();
   }
 
+  /// Extracts a continuation token scoped strictly to `musicPlaylistShelfRenderer`
+  /// so outer `sectionListRenderer` suggestion shelves are never followed.
+  static String? extractShelfContinuation(dynamic data) {
+    for (final shelf in traverseList(data, ["musicPlaylistShelfRenderer"])) {
+      final token = _extractContainerContinuation(shelf);
+      if (token != null) return token;
+    }
+    return null;
+  }
+
+  /// Extracts raw `musicResponsiveListItemRenderer` items and the next
+  /// continuation token from a playlist shelf continuation response.
+  static ({List<dynamic> items, String? continuation}) extractContinuationPage(
+    dynamic data,
+  ) {
+    final shelfCont = traverse(data, [
+      "continuationContents",
+      "musicPlaylistShelfContinuation",
+    ]);
+    if (shelfCont is Map) {
+      return (
+        items: traverseList(shelfCont, ["musicResponsiveListItemRenderer"]),
+        continuation: _extractContainerContinuation(shelfCont),
+      );
+    }
+
+    final appended = traverseList(data, [
+      "onResponseReceivedActions",
+      "appendContinuationItemsAction",
+      "continuationItems",
+    ]);
+    if (appended.isNotEmpty) {
+      return (
+        items: traverseList(appended, ["musicResponsiveListItemRenderer"]),
+        continuation: _extractContainerContinuation({"contents": appended}),
+      );
+    }
+
+    return (items: const <dynamic>[], continuation: null);
+  }
+
+  static String? _extractContainerContinuation(dynamic container) {
+    if (container is! Map) return null;
+    for (final next in traverseList(container["continuations"], [
+      "nextContinuationData",
+    ])) {
+      if (next is Map) {
+        final token = next["continuation"];
+        if (token is String && token.isNotEmpty) return token;
+      }
+    }
+    final contents = container["contents"];
+    if (contents is List) {
+      for (final item in contents) {
+        if (item is! Map) continue;
+        final renderer = item["continuationItemRenderer"];
+        if (renderer is Map) {
+          final token = traverseString(renderer, [
+            "continuationEndpoint",
+            "continuationCommand",
+            "token",
+          ]);
+          if (token != null && token.isNotEmpty) return token;
+        }
+      }
+    }
+    return null;
+  }
+
   static String? _extractDescription(dynamic data) {
     final descriptionShelf = traverseList(data, [
       "musicDescriptionShelfRenderer",

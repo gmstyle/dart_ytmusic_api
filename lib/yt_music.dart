@@ -1364,28 +1364,19 @@ class YTMusic {
         "musicResponsiveListItemRenderer",
       ]),
     );
-    dynamic continuation = traverse(playlistData, ["continuation"]);
-    if (continuation is List && continuation.isNotEmpty) {
-      continuation = continuation[0];
-    }
-    while (continuation is String &&
+    var continuation = PlaylistParser.extractShelfContinuation(playlistData);
+    final seenTokens = <String>{};
+    while (continuation != null &&
         continuation.isNotEmpty &&
+        seenTokens.add(continuation) &&
         (limit == null || songs.length < limit)) {
       final songsData = await constructRequest(
         "browse",
         query: {"continuation": continuation},
       );
-      songs.addAll(
-        traverseList(songsData, ["musicResponsiveListItemRenderer"]),
-      );
-      final next = traverse(songsData, ["continuation"]);
-      if (next is String) {
-        continuation = next;
-      } else if (next is List && next.isNotEmpty) {
-        continuation = next[0];
-      } else {
-        break;
-      }
+      final page = PlaylistParser.extractContinuationPage(songsData);
+      songs.addAll(page.items);
+      continuation = page.continuation;
     }
 
     final parsed = songs
