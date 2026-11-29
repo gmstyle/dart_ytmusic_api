@@ -433,5 +433,81 @@ void main() {
         ]);
       },
     );
+
+    test('getSong extracts SongFull.likeStatus from /next', () async {
+      final ctx = await _createAuthenticatedYt(
+        responder: (path, body) {
+          if (path.endsWith('player')) {
+            return {
+              'videoDetails': {
+                'videoId': 'dQw4w9WgXcQ',
+                'title': 'Song',
+                'lengthSeconds': '180',
+                'author': 'Artist',
+                'channelId': 'UC_1',
+                'thumbnails': const [],
+              },
+              'streamingData': {
+                'formats': const [],
+                'adaptiveFormats': const [],
+              },
+            };
+          }
+          if (path.endsWith('next')) {
+            return {
+              'playerOverlays': {
+                'playerOverlayRenderer': {
+                  'actions': [
+                    {
+                      'likeButtonRenderer': {
+                        'target': {'videoId': 'dQw4w9WgXcQ'},
+                        'likeStatus': 'LIKE',
+                      },
+                    },
+                  ],
+                },
+              },
+              'contents': {
+                'singleColumnMusicWatchNextResultsRenderer': {
+                  'tabbedRenderer': {
+                    'watchNextTabbedResultsRenderer': {
+                      'tabs': [
+                        {
+                          'tabRenderer': {
+                            'content': {
+                              'musicQueueRenderer': {
+                                'content': {
+                                  'playlistPanelRenderer': {
+                                    'contents': [
+                                      {
+                                        'playlistPanelVideoRenderer': {
+                                          'title': {
+                                            'runs': [
+                                              {'text': 'Song'},
+                                            ],
+                                          },
+                                        },
+                                      },
+                                    ],
+                                  },
+                                },
+                              },
+                            },
+                          },
+                        },
+                      ],
+                    },
+                  },
+                },
+              },
+            };
+          }
+          return {'status': 'STATUS_SUCCEEDED'};
+        },
+      );
+
+      final song = await ctx.yt.getSong('dQw4w9WgXcQ');
+      expect(song.likeStatus, LikeStatus.like);
+    });
   });
 }

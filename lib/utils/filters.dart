@@ -1,3 +1,4 @@
+import 'package:dart_ytmusic_api/enums.dart';
 import 'package:dart_ytmusic_api/utils/traverse.dart';
 
 bool isTitle(dynamic data) {
@@ -98,4 +99,39 @@ bool? parseHeaderSavedState(dynamic data) {
     }
   }
   return null;
+}
+
+/// Extracts the viewer's rating (`LIKE`, `DISLIKE`, `INDIFFERENT`) from an
+/// Innertube `/next` payload or watch-panel node, returning `null` when absent.
+LikeStatus? parseLikeStatus(dynamic data, {String? videoId}) {
+  final renderers = traverseList(data, ['likeButtonRenderer']).whereType<Map>();
+  if (videoId != null && videoId.isNotEmpty) {
+    for (final btn in renderers) {
+      final target = btn['target'];
+      if (target is Map && target['videoId'] == videoId) {
+        final parsed = _likeStatusFromWire(btn['likeStatus']);
+        if (parsed != null) return parsed;
+      }
+    }
+  }
+  for (final btn in renderers) {
+    final parsed = _likeStatusFromWire(btn['likeStatus']);
+    if (parsed != null) return parsed;
+  }
+  for (final entity in traverseList(data, [
+    'likeStatusEntity',
+  ]).whereType<Map>()) {
+    final parsed = _likeStatusFromWire(entity['likeStatus']);
+    if (parsed != null) return parsed;
+  }
+  return null;
+}
+
+LikeStatus? _likeStatusFromWire(dynamic raw) {
+  return switch (raw?.toString().toUpperCase()) {
+    'LIKE' => LikeStatus.like,
+    'DISLIKE' => LikeStatus.dislike,
+    'INDIFFERENT' => LikeStatus.indifferent,
+    _ => null,
+  };
 }

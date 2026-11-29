@@ -734,6 +734,7 @@ class YTMusic {
       album: nextInfo.album,
       isExplicit: nextInfo.isExplicit,
       artists: nextInfo.artists,
+      likeStatus: nextInfo.likeStatus,
     );
     if (song.videoId != videoId) {
       throw Exception("Invalid videoId");
@@ -741,14 +742,21 @@ class YTMusic {
     return song;
   }
 
-  /// Calls the `/next` endpoint to extract album info, credited artists, and
-  /// the "Explicit" badge for the current song.
+  /// Calls the `/next` endpoint to extract album info, credited artists,
+  /// the "Explicit" badge, and the viewer's like status for the current song.
   ///
   /// The `/player` endpoint used by [getSong] does not expose the explicit
-  /// content badge or collaboration credits, so both are resolved here using
-  /// the same `/next` (watch queue) call that is already made to resolve the
-  /// album, avoiding an extra network request.
-  Future<({AlbumBasic? album, bool isExplicit, List<ArtistBasic> artists})>
+  /// content badge, collaboration credits, or like status, so they are resolved
+  /// here using the same `/next` (watch queue) call already made to resolve
+  /// the album, avoiding an extra network request.
+  Future<
+    ({
+      AlbumBasic? album,
+      bool isExplicit,
+      List<ArtistBasic> artists,
+      LikeStatus? likeStatus,
+    })
+  >
   _getCurrentTrackInfoFromNext(String videoId) async {
     try {
       final nextData = await constructRequest(
@@ -764,11 +772,26 @@ class YTMusic {
           nextData?['contents']?['singleColumnMusicWatchNextResultsRenderer']?['tabbedRenderer']?['watchNextTabbedResultsRenderer']?['tabs']?[0]?['tabRenderer']?['content']?['musicQueueRenderer']?['content']?['playlistPanelRenderer'];
 
       final contents = playlistPanelRenderer?['contents'] as List<dynamic>?;
+      final firstItem = contents != null && contents.isNotEmpty
+          ? contents[0]
+          : null;
+      final current = firstItem is Map
+          ? firstItem['playlistPanelVideoRenderer']
+          : null;
+      final likeStatus =
+          parseLikeStatus(nextData?['playerOverlays'], videoId: videoId) ??
+          parseLikeStatus(current, videoId: videoId) ??
+          parseLikeStatus(nextData, videoId: videoId);
+
       if (contents == null || contents.isEmpty) {
-        return (album: null, isExplicit: false, artists: const <ArtistBasic>[]);
+        return (
+          album: null,
+          isExplicit: false,
+          artists: const <ArtistBasic>[],
+          likeStatus: likeStatus,
+        );
       }
 
-      final current = contents[0]?['playlistPanelVideoRenderer'];
       final isExplicit = hasExplicitBadge(current);
       final bylineRuns = current?['longBylineText']?['runs'] as List<dynamic>?;
       final longArtists = parseArtistRuns(bylineRuns);
@@ -790,6 +813,7 @@ class YTMusic {
                 album: AlbumBasic(name: albumName, albumId: albumId),
                 isExplicit: isExplicit,
                 artists: artists,
+                likeStatus: likeStatus,
               );
             }
           }
@@ -815,13 +839,24 @@ class YTMusic {
             album: AlbumBasic(name: name, albumId: playlistId),
             isExplicit: isExplicit,
             artists: artists,
+            likeStatus: likeStatus,
           );
         }
       }
 
-      return (album: null, isExplicit: isExplicit, artists: artists);
+      return (
+        album: null,
+        isExplicit: isExplicit,
+        artists: artists,
+        likeStatus: likeStatus,
+      );
     } catch (_) {
-      return (album: null, isExplicit: false, artists: const <ArtistBasic>[]);
+      return (
+        album: null,
+        isExplicit: false,
+        artists: const <ArtistBasic>[],
+        likeStatus: null,
+      );
     }
   }
 

@@ -1,3 +1,4 @@
+import 'package:dart_ytmusic_api/enums.dart';
 import 'package:dart_ytmusic_api/parsers/parser.dart';
 import 'package:dart_ytmusic_api/types.dart';
 import 'package:dart_ytmusic_api/utils/artists.dart';
@@ -10,6 +11,7 @@ class SongParser {
     AlbumBasic? album,
     bool isExplicit = false,
     List<ArtistBasic>? artists,
+    LikeStatus? likeStatus,
   }) {
     final parsedArtists = (artists != null && artists.isNotEmpty)
         ? artists
@@ -49,6 +51,7 @@ class SongParser {
       ]),
       album: album,
       isExplicit: isExplicit,
+      likeStatus: likeStatus,
     );
   }
 

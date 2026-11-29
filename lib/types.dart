@@ -1,4 +1,6 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
+import 'package:dart_ytmusic_api/enums.dart';
+
 class ClientRequestOptions {
   final String? clientName;
   final String? clientVersion;
@@ -455,6 +457,10 @@ class SongFull with HasArtists implements SearchResult {
   /// endpoint itself does not expose explicit-content badges.
   final bool isExplicit;
 
+  /// Viewer's current rating (`like`, `dislike`, `indifferent`) from `/next`,
+  /// or `null` when unavailable (e.g., signed-out session).
+  final LikeStatus? likeStatus;
+
   SongFull({
     required this.type,
     required this.videoId,
@@ -471,6 +477,7 @@ class SongFull with HasArtists implements SearchResult {
     this.category,
     this.album,
     this.isExplicit = false,
+    this.likeStatus,
   }) : artists = coalesceArtists(artists: artists, artist: artist);
 
   SongFull.fromMap(Map<String, dynamic> map)
@@ -489,7 +496,13 @@ class SongFull with HasArtists implements SearchResult {
       publishDate = map['publishDate'] as String?,
       category = map['category'] as String?,
       album = map['album'] != null ? AlbumBasic.fromMap(map['album']) : null,
-      isExplicit = map['isExplicit'] as bool? ?? false;
+      isExplicit = map['isExplicit'] as bool? ?? false,
+      likeStatus = switch (map['likeStatus']?.toString().toUpperCase()) {
+        'LIKE' => LikeStatus.like,
+        'DISLIKE' => LikeStatus.dislike,
+        'INDIFFERENT' => LikeStatus.indifferent,
+        _ => null,
+      };
 
   @override
   String toString() {
