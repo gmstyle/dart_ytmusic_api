@@ -28,7 +28,7 @@ Add the following line to your `pubspec.yaml` file under the `dependencies` sect
 
 ```yaml
 dependencies:
-  dart_ytmusic_api: ^1.9.6
+  dart_ytmusic_api: ^1.9.7
 ```
 
 Then, run `flutter pub get` (for Flutter projects) or `dart pub get` (for general Dart projects) to install the package.
@@ -128,6 +128,19 @@ The following methods are available in the `YTMusic` class:
 - `getWatchPlaylist({videoId?, playlistId?, radio?, shuffle?})`: Full watch queue with lyrics/related browse ids.
 - `getSongRelated(browseId)`: Related tab content for a track.
 
+**Library & Mutations (Signed-in)**
+
+- `getLibraryPage({browseId, params?, continuation?})`: Fetches one page of the signed-in user's YouTube Music Library (`LibraryPageResult` with `items`, `chips`, `sortOptions`, and `continuation`). Defaults to `feMusicLibraryLanding`; accepts `feMusicLikedPlaylists`, `feMusicLikedVideos`, `feMusicLikedAlbums`, `feMusicLibraryArtists`, `feMusicLibrarySubscriptions`, `feMusicLibraryPodcasts`, and `feMusicHistory`.
+- `getAddToPlaylistTargets(videoId)`: Lists the signed-in user's editable playlists (`List<PlaylistAddTarget>` with `containsVideo`).
+- `rateSong(videoId, status)`: Sets `LikeStatus` (`like`, `dislike`, `indifferent`) on a song.
+- `ratePlaylist(playlistId, status)`: Saves (`LikeStatus.like`) or removes (`LikeStatus.indifferent`) a playlist, album (via its `playlistId`), or podcast in YouTube Music Library.
+- `setArtistSubscription(channelId, {subscribed})`: Subscribes or unsubscribes from an artist channel (`MPLA…` prefix normalized automatically).
+- `createPlaylist(title, {privacy, videoIds, description})`: Creates a YouTube Music playlist (`PlaylistPrivacy.public` / `unlisted` / `private`) and returns its `playlistId`.
+- `addVideosToPlaylist(playlistId, videoIds)`: Appends tracks to an owned playlist.
+- `removeVideoFromPlaylist(playlistId, {setVideoId, videoId?})`: Removes a track entry from an owned playlist using its `setVideoId`.
+- `renamePlaylist(playlistId, title)`: Renames an owned playlist.
+- `deletePlaylist(playlistId)`: Deletes an owned playlist.
+
 ## Data Fields
 
 - **`artists`**: `List<ArtistBasic>` of credited artists on `SongDetailed`, `SongFull`, `VideoDetailed`, `VideoFull`, `AlbumDetailed`, `AlbumFull`, `PlaylistDetailed`, `PlaylistFull`, `WatchTrack` and `UpNextsDetails`. YouTube Music collaborations (e.g. ANTIDROGA → Emma & Fabri Fibra) are separate Innertube runs, each with a name and `artistId`. Use `ArtistBasic.formatNames(artists)` for the `A & B` / `A, B & C` display string. The former singular **`artist`** getter is deprecated and returns `artists.first`. `getSong` / `getVideo` resolve credits from `/next` (the `/player` endpoint only has a single channel author). Album tracks without per-row credits inherit the album header artists; greyed-out album rows still expose the plain-text artist name from the second column when no browse endpoint is present.
@@ -136,7 +149,9 @@ The following methods are available in the `YTMusic` class:
 - **`originalVideoId`**: On `SongDetailed`, set by `getAlbum` when `videoId` was replaced by a playable redirect. Otherwise `null`.
 - **`description`**: Available on `ArtistFull`, `AlbumFull` and `PlaylistFull`, containing the description text shown on the item's YouTube Music page, if any.
 - **`radioId` / `shuffleId`**: On `ArtistFull`, watch-playlist ids for Start radio (`RDEM…`) and Shuffle (`RDAO…`).
-- **`tracks`**: On `PlaylistFull`, loaded with `getPlaylist({limit})` (default 100).
+- **`tracks`**: On `PlaylistFull`, loaded with `getPlaylist({limit})` (default 100). Playlist tracks expose optional **`setVideoId`** (needed by `removeVideoFromPlaylist`).
+- **`likeStatus` / `isSubscribed` / `isSaved` / `isEditable`**: `SongFull.likeStatus` (`LikeStatus?`), `ArtistFull.isSubscribed` (`bool?`), `AlbumFull.isSaved` (`bool?`), `PlaylistFull.isSaved` (`bool?`), and `PlaylistFull.isEditable` (`bool`) expose signed-in user library state when returned by YouTube Music.
+- **`LibraryPageResult` / `LibraryFilterChip` / `LibrarySortOption` / `PlaylistAddTarget`**: Returned by `getLibraryPage` and `getAddToPlaylistTargets` for signed-in library browsing and playlist management.
 - **`AccountInfo`**: Returned by `getAccountInfo()` (and `AccountInfo.fromAccountMenu` / `fromMap` / `toMap`) with `name`, `email`, `channelHandle`, and `photoUrl`.
 
 ## Contributing
