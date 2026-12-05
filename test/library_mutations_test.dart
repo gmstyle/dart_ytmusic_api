@@ -832,5 +832,58 @@ void main() {
         expect(ctx.requests, hasLength(1));
       },
     );
+
+    test(
+      'PlaylistParser.parseSuggestionsPage unwraps musicShelfRenderer inside itemSectionRenderer',
+      () {
+        final parsed = PlaylistParser.parseSuggestionsPage({
+          'continuationContents': {
+            'sectionListContinuation': {
+              'contents': [
+                {
+                  'itemSectionRenderer': {
+                    'contents': [
+                      {
+                        'musicShelfRenderer': {
+                          'contents': [
+                            {
+                              'musicResponsiveListItemRenderer': {
+                                'playlistItemData': {'videoId': 'sug99999999'},
+                                'flexColumns': [
+                                  {
+                                    'musicResponsiveListItemFlexColumnRenderer':
+                                        {
+                                          'text': {
+                                            'runs': [
+                                              {'text': 'Nested Suggestion'},
+                                            ],
+                                          },
+                                        },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                          'continuations': [
+                            {
+                              'reloadContinuationData': {
+                                'continuation': 'nested_reload',
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        });
+
+        expect(parsed.tracks.map((t) => t.videoId), ['sug99999999']);
+        expect(parsed.continuation, 'nested_reload');
+      },
+    );
   });
 }

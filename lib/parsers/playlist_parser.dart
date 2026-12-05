@@ -28,8 +28,9 @@ class PlaylistParser {
 
     final hasEditableHeader =
         traverse(data, ["musicEditablePlaylistDetailHeaderRenderer"]) is Map ||
-        traverse(data, ["playlistEditorEndpoint"]) is Map;
-    final hasSetVideoId = tracks.any((t) => (t.setVideoId ?? '').isNotEmpty);
+        traverse(data, ["playlistEditorEndpoint"]) is Map ||
+        traverse(data, ["deletePlaylistEndpoint"]) is Map;
+    final hasRemoveTrackAction = _hasRemoveVideoAction(data);
     final isSystemPlaylist = isSystemPlaylistId(playlistId);
 
     return PlaylistFull(
@@ -50,9 +51,27 @@ class PlaylistParser {
       description: _extractDescription(data),
       tracks: tracks,
       isSaved: parseHeaderSavedState(data),
-      isEditable: !isSystemPlaylist && (hasSetVideoId || hasEditableHeader),
+      isEditable:
+          !isSystemPlaylist && (hasEditableHeader || hasRemoveTrackAction),
       suggestionsContinuation: extractSuggestionsContinuation(data),
     );
+  }
+
+  static bool _hasRemoveVideoAction(dynamic data) {
+    for (final endpoint in traverseList(data, [
+      "musicPlaylistShelfRenderer",
+      "playlistEditEndpoint",
+    ])) {
+      if (endpoint is! Map) continue;
+      final actions = endpoint["actions"];
+      if (actions is! List) continue;
+      for (final action in actions) {
+        if (action is Map && action["action"] == "ACTION_REMOVE_VIDEO") {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   static List<VideoDetailed> parseTracks(dynamic data) {
@@ -109,6 +128,11 @@ class PlaylistParser {
       if (list is! List) return;
       for (final entry in list) {
         if (entry is! Map) continue;
+        final itemSection = entry["itemSectionRenderer"];
+        if (itemSection is Map) {
+          collectFromList(itemSection["contents"]);
+          continue;
+        }
         final shelf = entry["musicShelfRenderer"];
         if (shelf is Map) {
           shelves.add(shelf);

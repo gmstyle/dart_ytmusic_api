@@ -760,5 +760,171 @@ void main() {
       expect(playlist.isEditable, isTrue);
       expect(playlist.isSaved, isFalse);
     });
+
+    test(
+      'PlaylistParser.parse keeps saved third-party playlist non-editable even when tracks carry playlistSetVideoId',
+      () {
+        final raw = {
+          'contents': {
+            'twoColumnBrowseResultsRenderer': {
+              'tabs': [
+                {
+                  'tabRenderer': {
+                    'content': {
+                      'sectionListRenderer': {
+                        'contents': [
+                          {
+                            'musicResponsiveHeaderRenderer': {
+                              'title': {
+                                'runs': [
+                                  {'text': 'Someone Else Playlist'},
+                                ],
+                              },
+                              'secondSubtitle': {
+                                'runs': [
+                                  {'text': '1 track'},
+                                ],
+                              },
+                              'buttons': [
+                                {
+                                  'toggleButtonRenderer': {
+                                    'isToggled': true,
+                                    'defaultIcon': {
+                                      'iconType': 'BOOKMARK_BORDER',
+                                    },
+                                  },
+                                },
+                              ],
+                            },
+                          },
+                        ],
+                      },
+                    },
+                  },
+                },
+              ],
+              'secondaryContents': {
+                'sectionListRenderer': {
+                  'contents': [
+                    {
+                      'musicPlaylistShelfRenderer': {
+                        'contents': [
+                          {
+                            'musicResponsiveListItemRenderer': {
+                              'playlistItemData': {
+                                'videoId': 'vid11111111',
+                                'playlistSetVideoId': 'SET_FROM_PUBLIC_PL',
+                              },
+                              'flexColumns': [
+                                {
+                                  'musicResponsiveListItemFlexColumnRenderer': {
+                                    'text': {
+                                      'runs': [
+                                        {'text': 'Public Track'},
+                                      ],
+                                    },
+                                  },
+                                },
+                              ],
+                            },
+                          },
+                        ],
+                      },
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        };
+
+        final tracks = PlaylistParser.parseTracks(raw);
+        expect(tracks.single.setVideoId, 'SET_FROM_PUBLIC_PL');
+
+        final playlist = PlaylistParser.parse(
+          raw,
+          'VLPL_PUBLIC',
+          tracks: tracks,
+        );
+        expect(playlist.isEditable, isFalse);
+        expect(playlist.isSaved, isTrue);
+      },
+    );
+
+    test(
+      'PlaylistParser.parse marks playlist editable when tracks expose ACTION_REMOVE_VIDEO',
+      () {
+        final raw = {
+          'contents': {
+            'twoColumnBrowseResultsRenderer': {
+              'tabs': [
+                {
+                  'tabRenderer': {
+                    'content': {
+                      'sectionListRenderer': {
+                        'contents': [
+                          {
+                            'musicResponsiveHeaderRenderer': {
+                              'title': {
+                                'runs': [
+                                  {'text': 'Collaborative Playlist'},
+                                ],
+                              },
+                            },
+                          },
+                        ],
+                      },
+                    },
+                  },
+                },
+              ],
+              'secondaryContents': {
+                'sectionListRenderer': {
+                  'contents': [
+                    {
+                      'musicPlaylistShelfRenderer': {
+                        'contents': [
+                          {
+                            'musicResponsiveListItemRenderer': {
+                              'playlistItemData': {
+                                'videoId': 'vid22222222',
+                                'playlistSetVideoId': 'SET_COLLAB',
+                              },
+                              'menu': {
+                                'menuRenderer': {
+                                  'items': [
+                                    {
+                                      'menuServiceItemRenderer': {
+                                        'serviceEndpoint': {
+                                          'playlistEditEndpoint': {
+                                            'actions': [
+                                              {
+                                                'action': 'ACTION_REMOVE_VIDEO',
+                                                'setVideoId': 'SET_COLLAB',
+                                              },
+                                            ],
+                                          },
+                                        },
+                                      },
+                                    },
+                                  ],
+                                },
+                              },
+                            },
+                          },
+                        ],
+                      },
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        };
+
+        final playlist = PlaylistParser.parse(raw, 'VLPL_COLLAB');
+        expect(playlist.isEditable, isTrue);
+      },
+    );
   });
 }
