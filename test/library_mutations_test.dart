@@ -373,6 +373,7 @@ void main() {
         expect(playlist.isEditable, isTrue);
         expect(playlist.videoCount, 0);
         expect(playlist.tracks, isEmpty);
+        expect(playlist.suggestionsContinuation, 'suggestions_tok');
         expect(ctx.requests, hasLength(1));
       },
     );
@@ -592,5 +593,244 @@ void main() {
       final song = await ctx.yt.getSong('dQw4w9WgXcQ');
       expect(song.likeStatus, LikeStatus.like);
     });
+
+    test(
+      'getPlaylistSuggestions parses sectionListContinuation, reloadContinuationData, and musicShelfContinuation',
+      () async {
+        final ctx = await _createAuthenticatedYt(
+          uriResponder: (uri, _) {
+            final cont = uri.queryParameters['continuation'];
+            if (cont == 'suggestions_tok') {
+              return {
+                'continuationContents': {
+                  'sectionListContinuation': {
+                    'contents': [
+                      {
+                        'musicShelfRenderer': {
+                          'contents': [
+                            {
+                              'musicResponsiveListItemRenderer': {
+                                'playlistItemData': {'videoId': 'sug11111111'},
+                                'flexColumns': [
+                                  {
+                                    'musicResponsiveListItemFlexColumnRenderer':
+                                        {
+                                          'text': {
+                                            'runs': [
+                                              {'text': 'Suggested One'},
+                                            ],
+                                          },
+                                        },
+                                  },
+                                  {
+                                    'musicResponsiveListItemFlexColumnRenderer':
+                                        {
+                                          'text': {
+                                            'runs': [
+                                              {'text': 'Artist A'},
+                                              {'text': ' - '},
+                                              {'text': '3:21'},
+                                            ],
+                                          },
+                                        },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              'musicResponsiveListItemRenderer': {
+                                'playlistItemData': {'videoId': 'sug11111111'},
+                                'flexColumns': [
+                                  {
+                                    'musicResponsiveListItemFlexColumnRenderer':
+                                        {
+                                          'text': {
+                                            'runs': [
+                                              {'text': 'Duplicate Suggested'},
+                                            ],
+                                          },
+                                        },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                          'continuations': [
+                            {
+                              'reloadContinuationData': {
+                                'continuation': 'refresh_tok_1',
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              };
+            }
+            if (cont == 'refresh_tok_1') {
+              return {
+                'continuationContents': {
+                  'musicShelfContinuation': {
+                    'contents': [
+                      {
+                        'musicResponsiveListItemRenderer': {
+                          'playlistItemData': {'videoId': 'sug22222222'},
+                          'flexColumns': [
+                            {
+                              'musicResponsiveListItemFlexColumnRenderer': {
+                                'text': {
+                                  'runs': [
+                                    {'text': 'Suggested Two'},
+                                  ],
+                                },
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                    'continuations': [
+                      {
+                        'reloadContinuationData': {
+                          'continuation': 'refresh_tok_2',
+                        },
+                      },
+                    ],
+                  },
+                },
+              };
+            }
+            if (cont == 'refresh_tok_2') {
+              return {
+                'onResponseReceivedActions': [
+                  {
+                    'reloadContinuationItemsCommand': {
+                      'continuationItems': [
+                        {
+                          'musicShelfRenderer': {
+                            'contents': [
+                              {
+                                'musicResponsiveListItemRenderer': {
+                                  'playlistItemData': {
+                                    'videoId': 'sug33333333',
+                                  },
+                                  'flexColumns': [
+                                    {
+                                      'musicResponsiveListItemFlexColumnRenderer':
+                                          {
+                                            'text': {
+                                              'runs': [
+                                                {'text': 'Suggested Three'},
+                                              ],
+                                            },
+                                          },
+                                    },
+                                  ],
+                                },
+                              },
+                            ],
+                            'bottomButton': {
+                              'buttonRenderer': {
+                                'command': {
+                                  'continuationCommand': {
+                                    'token': 'refresh_tok_3',
+                                  },
+                                },
+                              },
+                            },
+                          },
+                        },
+                      ],
+                    },
+                  },
+                ],
+              };
+            }
+            return {
+              'contents': {
+                'twoColumnBrowseResultsRenderer': {
+                  'secondaryContents': {
+                    'sectionListRenderer': {
+                      'contents': [
+                        {
+                          'musicPlaylistShelfRenderer': {
+                            'playlistId': 'PL_EMPTY',
+                            'contents': [],
+                          },
+                        },
+                      ],
+                      'continuations': [
+                        {
+                          'nextContinuationData': {
+                            'continuation': 'suggestions_tok',
+                          },
+                        },
+                      ],
+                    },
+                  },
+                },
+              },
+            };
+          },
+        );
+
+        // Without continuation: fetches browse first, then follows suggestions_tok.
+        final first = await ctx.yt.getPlaylistSuggestions('PL_EMPTY');
+        expect(first.tracks.map((t) => t.videoId), ['sug11111111']);
+        expect(first.tracks.first.duration, 201);
+        expect(first.continuation, 'refresh_tok_1');
+        expect(ctx.requests, hasLength(2));
+
+        // Refresh using reloadContinuationData -> musicShelfContinuation.
+        final second = await ctx.yt.getPlaylistSuggestions(
+          'PL_EMPTY',
+          continuation: first.continuation,
+        );
+        expect(second.tracks.map((t) => t.videoId), ['sug22222222']);
+        expect(second.continuation, 'refresh_tok_2');
+        expect(ctx.requests, hasLength(3));
+
+        // Refresh using reloadContinuationItemsCommand + bottomButton token.
+        final third = await ctx.yt.getPlaylistSuggestions(
+          'PL_EMPTY',
+          continuation: second.continuation,
+        );
+        expect(third.tracks.map((t) => t.videoId), ['sug33333333']);
+        expect(third.continuation, 'refresh_tok_3');
+      },
+    );
+
+    test(
+      'getPlaylistSuggestions returns empty when browse has no suggestions continuation',
+      () async {
+        final ctx = await _createAuthenticatedYt(
+          uriResponder: (_, _) => {
+            'contents': {
+              'twoColumnBrowseResultsRenderer': {
+                'secondaryContents': {
+                  'sectionListRenderer': {
+                    'contents': [
+                      {
+                        'musicPlaylistShelfRenderer': {
+                          'playlistId': 'PL_NONE',
+                          'contents': [],
+                        },
+                      },
+                    ],
+                  },
+                },
+              },
+            },
+          },
+        );
+
+        final res = await ctx.yt.getPlaylistSuggestions('PL_NONE');
+        expect(res.tracks, isEmpty);
+        expect(res.continuation, isNull);
+        expect(ctx.requests, hasLength(1));
+      },
+    );
   });
 }

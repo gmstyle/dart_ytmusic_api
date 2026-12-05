@@ -51,6 +51,7 @@ class PlaylistParser {
       tracks: tracks,
       isSaved: parseHeaderSavedState(data),
       isEditable: !isSystemPlaylist && (hasSetVideoId || hasEditableHeader),
+      suggestionsContinuation: extractSuggestionsContinuation(data),
     );
   }
 
@@ -67,6 +68,180 @@ class PlaylistParser {
     for (final shelf in traverseList(data, ["musicPlaylistShelfRenderer"])) {
       final token = _extractContainerContinuation(shelf);
       if (token != null) return token;
+    }
+    return null;
+  }
+
+  /// Extracts the outer `sectionListRenderer` continuation token used by
+  /// YouTube Music to load the playlist's "Suggestions" shelf.
+  static String? extractSuggestionsContinuation(dynamic data) {
+    final secondary = traverse(data, [
+      "secondaryContents",
+      "sectionListRenderer",
+    ]);
+    if (secondary is Map) {
+      final token = _extractContainerContinuation(secondary);
+      if (token != null) return token;
+    }
+    for (final section in traverseList(data, ["sectionListRenderer"])) {
+      if (section is! Map) continue;
+      final contents = section["contents"];
+      final hasPlaylistShelf =
+          contents is List &&
+          contents.any(
+            (item) =>
+                item is Map && item.containsKey("musicPlaylistShelfRenderer"),
+          );
+      if (!hasPlaylistShelf) continue;
+      final token = _extractContainerContinuation(section);
+      if (token != null) return token;
+    }
+    return null;
+  }
+
+  /// Parses a playlist suggestions continuation response into deduplicated
+  /// [VideoDetailed] items and an optional refresh/next continuation token.
+  static PlaylistSuggestionsResult parseSuggestionsPage(dynamic data) {
+    final rawItems = <dynamic>[];
+    final shelves = <Map<dynamic, dynamic>>[];
+
+    void collectFromList(dynamic list) {
+      if (list is! List) return;
+      for (final entry in list) {
+        if (entry is! Map) continue;
+        final shelf = entry["musicShelfRenderer"];
+        if (shelf is Map) {
+          shelves.add(shelf);
+          rawItems.addAll(
+            traverseList(shelf, ["musicResponsiveListItemRenderer"]),
+          );
+          continue;
+        }
+        final item = entry["musicResponsiveListItemRenderer"];
+        if (item is Map) {
+          rawItems.add(item);
+        }
+      }
+    }
+
+    final sectionCont = traverse(data, [
+      "continuationContents",
+      "sectionListContinuation",
+    ]);
+    if (sectionCont is Map) {
+      collectFromList(sectionCont["contents"]);
+    }
+
+    final shelfCont = traverse(data, [
+      "continuationContents",
+      "musicShelfContinuation",
+    ]);
+    if (shelfCont is Map) {
+      shelves.add(shelfCont);
+      rawItems.addAll(
+        traverseList(shelfCont, ["musicResponsiveListItemRenderer"]),
+      );
+    }
+
+    final actions = traverseList(data, ["onResponseReceivedActions"]);
+    for (final action in actions) {
+      if (action is! Map) continue;
+      final append = action["appendContinuationItemsAction"];
+      if (append is Map) {
+        collectFromList(append["continuationItems"]);
+      }
+      final reload = action["reloadContinuationItemsCommand"];
+      if (reload is Map) {
+        collectFromList(reload["continuationItems"]);
+      }
+    }
+
+    final seenIds = <String>{};
+    final tracks = <VideoDetailed>[];
+    for (final raw in rawItems) {
+      final parsed = VideoParser.parsePlaylistVideo(raw);
+      if (parsed == null || parsed.videoId.isEmpty) continue;
+      if (seenIds.add(parsed.videoId)) {
+        tracks.add(parsed);
+      }
+    }
+
+    final continuation = _extractSuggestionsRefreshToken(
+      shelves: shelves,
+      sectionCont: sectionCont,
+      actions: actions,
+    );
+
+    return PlaylistSuggestionsResult(
+      tracks: tracks,
+      continuation: continuation,
+    );
+  }
+
+  static String? _extractSuggestionsRefreshToken({
+    required List<Map<dynamic, dynamic>> shelves,
+    required dynamic sectionCont,
+    required List<dynamic> actions,
+  }) {
+    // 1. Prefer reloadContinuationData on musicShelfRenderer / musicShelfContinuation.
+    for (final shelf in shelves) {
+      final reload = _extractReloadContinuation(shelf);
+      if (reload != null) return reload;
+    }
+    // 2. Explicit "Refresh" button endpoint on musicShelfRenderer.
+    for (final shelf in shelves) {
+      final bottomBtnToken = traverseString(shelf, [
+        "bottomButton",
+        "buttonRenderer",
+        "command",
+        "continuationCommand",
+        "token",
+      ]);
+      if (bottomBtnToken != null && bottomBtnToken.isNotEmpty) {
+        return bottomBtnToken;
+      }
+      final bottomEndpointToken = traverseString(shelf, [
+        "bottomEndpoint",
+        "continuationEndpoint",
+        "continuationCommand",
+        "token",
+      ]);
+      if (bottomEndpointToken != null && bottomEndpointToken.isNotEmpty) {
+        return bottomEndpointToken;
+      }
+    }
+    // 3. nextContinuationData / continuationItemRenderer on shelves or section.
+    for (final shelf in shelves) {
+      final next = _extractContainerContinuation(shelf);
+      if (next != null) return next;
+    }
+    final sectionNext = _extractContainerContinuation(sectionCont);
+    if (sectionNext != null) return sectionNext;
+    // 4. Fallback reloadContinuationData on sectionListContinuation or action items.
+    final sectionReload = _extractReloadContinuation(sectionCont);
+    if (sectionReload != null) return sectionReload;
+    for (final action in actions) {
+      if (action is! Map) continue;
+      final items =
+          (action["reloadContinuationItemsCommand"]
+              as Map?)?["continuationItems"] ??
+          (action["appendContinuationItemsAction"]
+              as Map?)?["continuationItems"];
+      final token = _extractContainerContinuation({"contents": items});
+      if (token != null) return token;
+    }
+    return null;
+  }
+
+  static String? _extractReloadContinuation(dynamic container) {
+    if (container is! Map) return null;
+    for (final reload in traverseList(container["continuations"], [
+      "reloadContinuationData",
+    ])) {
+      if (reload is Map) {
+        final token = reload["continuation"];
+        if (token is String && token.isNotEmpty) return token;
+      }
     }
     return null;
   }

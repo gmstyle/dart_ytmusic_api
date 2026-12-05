@@ -151,7 +151,10 @@ class VideoParser {
       isTitle,
       orElse: () => flexColumns.isNotEmpty ? flexColumns[0] : null,
     );
-    final duration = fixedColumns.firstWhere(isDuration, orElse: () => null);
+    final duration = fixedColumns.firstWhere(
+      isDuration,
+      orElse: () => flexColumns.firstWhere(isDuration, orElse: () => null),
+    );
     final parsedArtists = parseArtistRuns(flexColumns);
     final artists = parsedArtists.isNotEmpty
         ? parsedArtists

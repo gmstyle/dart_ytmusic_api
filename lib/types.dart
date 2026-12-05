@@ -739,6 +739,9 @@ class PlaylistFull with HasArtists {
   /// Whether the signed-in viewer owns/can edit this playlist.
   final bool isEditable;
 
+  /// Outer continuation token for loading playlist track suggestions, if present.
+  final String? suggestionsContinuation;
+
   PlaylistFull({
     required this.type,
     required this.playlistId,
@@ -752,6 +755,7 @@ class PlaylistFull with HasArtists {
     this.tracks = const [],
     this.isSaved,
     this.isEditable = false,
+    this.suggestionsContinuation,
   }) : artists = coalesceArtists(artists: artists, artist: artist);
 
   // Construtor nomeado para criar uma PlaylistFull a partir de um mapa
@@ -772,7 +776,17 @@ class PlaylistFull with HasArtists {
                 .toList()
           : const [],
       isSaved = map['isSaved'] as bool?,
-      isEditable = map['isEditable'] as bool? ?? false;
+      isEditable = map['isEditable'] as bool? ?? false,
+      suggestionsContinuation = map['suggestionsContinuation'] as String?;
+}
+
+/// Suggested tracks for an editable YouTube Music playlist plus an optional
+/// continuation/reload token for fetching a fresh batch.
+class PlaylistSuggestionsResult {
+  final List<VideoDetailed> tracks;
+  final String? continuation;
+
+  const PlaylistSuggestionsResult({required this.tracks, this.continuation});
 }
 
 // SearchResult é uma union de vários tipos, então é uma interface

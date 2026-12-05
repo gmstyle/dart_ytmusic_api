@@ -1389,6 +1389,39 @@ class YTMusic {
     return _collectPlaylistTracks(playlistData);
   }
 
+  /// Retrieves YouTube Music's track suggestions for an editable playlist.
+  ///
+  /// Pass [continuation] from [PlaylistFull.suggestionsContinuation] to avoid an
+  /// extra browse call on initial load, or from a previous
+  /// [PlaylistSuggestionsResult.continuation] to fetch a refreshed batch.
+  Future<PlaylistSuggestionsResult> getPlaylistSuggestions(
+    String playlistId, {
+    String? continuation,
+  }) async {
+    final id = _normalizePlaylistId(playlistId);
+    if (id.isEmpty || id.startsWith('RDAMVM')) {
+      return const PlaylistSuggestionsResult(tracks: []);
+    }
+
+    var token = continuation;
+    if (token == null || token.isEmpty) {
+      final data = await constructRequest(
+        "browse",
+        body: {"browseId": 'VL$id'},
+      );
+      token = PlaylistParser.extractSuggestionsContinuation(data);
+    }
+    if (token == null || token.isEmpty) {
+      return const PlaylistSuggestionsResult(tracks: []);
+    }
+
+    final contData = await constructRequest(
+      "browse",
+      query: {"continuation": token},
+    );
+    return PlaylistParser.parseSuggestionsPage(contData);
+  }
+
   Future<List<VideoDetailed>> _collectPlaylistTracks(
     dynamic playlistData, {
     int? limit,
