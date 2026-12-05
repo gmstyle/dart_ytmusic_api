@@ -26,19 +26,31 @@ class LibraryParser {
     );
   }
 
+  static bool _isSystemPlaylistId(String playlistId) {
+    final normalized = playlistId.startsWith('VL')
+        ? playlistId.substring(2)
+        : playlistId;
+    return normalized == 'LM' || normalized == 'SE' || normalized == 'WL';
+  }
+
   static List<PlaylistAddTarget> parseAddToPlaylistTargets(dynamic data) {
     final targets = <PlaylistAddTarget>[];
     for (final raw in traverseList(data, ['playlistAddToOptionRenderer'])) {
       if (raw is! Map) continue;
       final playlistId = raw['playlistId'] as String? ?? '';
       final title = _runsText(raw['title']) ?? '';
-      if (playlistId.isEmpty || title.isEmpty) continue;
+      if (playlistId.isEmpty ||
+          title.isEmpty ||
+          _isSystemPlaylistId(playlistId)) {
+        continue;
+      }
+      final contains = raw['containsSelectedVideos'];
       targets.add(
         PlaylistAddTarget(
           playlistId: playlistId,
           title: title,
           privacy: raw['privacy'] as String?,
-          containsVideo: raw['containsSelectedVideos'] == 'ALL',
+          containsVideo: contains == 'ALL' || contains == 'SOME',
         ),
       );
     }

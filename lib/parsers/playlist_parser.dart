@@ -30,6 +30,11 @@ class PlaylistParser {
         traverse(data, ["musicEditablePlaylistDetailHeaderRenderer"]) is Map ||
         traverse(data, ["playlistEditorEndpoint"]) is Map;
     final hasSetVideoId = tracks.any((t) => (t.setVideoId ?? '').isNotEmpty);
+    final normalizedId = playlistId.startsWith('VL')
+        ? playlistId.substring(2)
+        : playlistId;
+    final isSystemPlaylist =
+        normalizedId == 'LM' || normalizedId == 'SE' || normalizedId == 'WL';
 
     return PlaylistFull(
       type: "PLAYLIST",
@@ -49,7 +54,7 @@ class PlaylistParser {
       description: _extractDescription(data),
       tracks: tracks,
       isSaved: parseHeaderSavedState(data),
-      isEditable: hasSetVideoId || hasEditableHeader,
+      isEditable: !isSystemPlaylist && (hasSetVideoId || hasEditableHeader),
     );
   }
 

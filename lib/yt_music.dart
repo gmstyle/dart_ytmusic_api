@@ -1761,10 +1761,16 @@ class YTMusic {
   }
 
   /// Appends [videoIds] to an owned YouTube Music playlist.
+  ///
+  /// When [allowDuplicates] is `false` (default), a `STATUS_FAILED` response
+  /// indicating the track is already in the playlist is treated as an
+  /// idempotent no-op. Set [allowDuplicates] to `true` to force adding with
+  /// `DEDUPE_OPTION_SKIP`.
   Future<void> addVideosToPlaylist(
     String playlistId,
-    List<String> videoIds,
-  ) async {
+    List<String> videoIds, {
+    bool allowDuplicates = false,
+  }) async {
     final normalized = _normalizePlaylistId(playlistId);
     if (normalized.isEmpty) {
       throw ArgumentError.value(playlistId, 'playlistId', 'Must not be empty');
@@ -1778,10 +1784,20 @@ class YTMusic {
         'playlistId': normalized,
         'actions': [
           for (final videoId in videoIds)
-            {'action': 'ACTION_ADD_VIDEO', 'addedVideoId': videoId},
+            {
+              'action': 'ACTION_ADD_VIDEO',
+              'addedVideoId': videoId,
+              if (allowDuplicates) 'dedupeOption': 'DEDUPE_OPTION_SKIP',
+            },
         ],
       },
     );
+    if (!allowDuplicates &&
+        data is Map &&
+        data['status'] == 'STATUS_FAILED' &&
+        _isDuplicateAddPlaylistResponse(data, videoIds)) {
+      return;
+    }
     _requireMutationSucceeded(data, 'browse/edit_playlist');
   }
 
@@ -1873,11 +1889,89 @@ class YTMusic {
     return id;
   }
 
+  static bool _isDuplicateAddPlaylistResponse(
+    Map response,
+    List<String> requestedVideoIds,
+  ) {
+    // YouTube Music returns STATUS_FAILED + confirmDialogRenderer whose confirm
+    // button retries ACTION_ADD_VIDEO with DEDUPE_OPTION_SKIP when the video is
+    // already in the playlist.
+    for (final endpoint in traverseList(response, ['playlistEditEndpoint'])) {
+      if (endpoint is! Map) continue;
+      final actions = endpoint['actions'];
+      if (actions is! List) continue;
+      for (final action in actions) {
+        if (action is Map &&
+            action['action'] == 'ACTION_ADD_VIDEO' &&
+            action['dedupeOption'] == 'DEDUPE_OPTION_SKIP') {
+          return true;
+        }
+      }
+    }
+
+    // Some responses still populate playlistEditResults with added setVideoIds.
+    final addedIds = <String>{};
+    for (final result in traverseList(response, [
+      'playlistEditVideoAddedResultData',
+    ])) {
+      if (result is! Map) continue;
+      final vid = result['videoId'] as String?;
+      final setId = result['setVideoId'] as String?;
+      if (vid != null && vid.isNotEmpty && setId != null && setId.isNotEmpty) {
+        addedIds.add(vid);
+      }
+    }
+    return addedIds.isNotEmpty && requestedVideoIds.every(addedIds.contains);
+  }
+
+  static String? _extractMutationFailureDetail(Map response) {
+    final parts = <String>[];
+    for (final renderer in [
+      ...traverseList(response, ['notificationActionRenderer']),
+      ...traverseList(response, ['confirmDialogRenderer']),
+    ]) {
+      if (renderer is! Map) continue;
+      for (final key in const ['responseText', 'title', 'dialogMessages']) {
+        final node = renderer[key];
+        final text = _runsToPlainText(node);
+        if (text != null && text.isNotEmpty && !parts.contains(text)) {
+          parts.add(text);
+        }
+      }
+    }
+    return parts.isEmpty ? null : parts.join(' - ');
+  }
+
+  static String? _runsToPlainText(dynamic node) {
+    if (node is List) {
+      final joined = node
+          .map(_runsToPlainText)
+          .whereType<String>()
+          .where((s) => s.isNotEmpty)
+          .join(' ');
+      return joined.isEmpty ? null : joined;
+    }
+    if (node is! Map) return null;
+    final simple = node['simpleText'];
+    if (simple is String && simple.isNotEmpty) return simple;
+    final runs = node['runs'];
+    if (runs is List) {
+      final text = runs
+          .map((r) => r is Map ? r['text']?.toString() ?? '' : '')
+          .join()
+          .trim();
+      if (text.isNotEmpty) return text;
+    }
+    return null;
+  }
+
   static void _requireMutationSucceeded(dynamic response, String operation) {
     if (response is Map &&
         response['status'] is String &&
         response['status'] != 'STATUS_SUCCEEDED') {
-      throw Exception('$operation failed: ${response['status']}');
+      final detail = _extractMutationFailureDetail(response);
+      final suffix = detail == null ? '' : ' ($detail)';
+      throw Exception('$operation failed: ${response['status']}$suffix');
     }
   }
 

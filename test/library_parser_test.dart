@@ -471,6 +471,70 @@ void main() {
       expect(targets[1].title, 'Workout');
       expect(targets[1].containsVideo, isFalse);
     });
+
+    test('skips non-editable system playlists and accepts SOME flag', () {
+      final raw = {
+        'contents': [
+          {
+            'addToPlaylistRenderer': {
+              'playlists': [
+                {
+                  'playlistAddToOptionRenderer': {
+                    'playlistId': 'LM',
+                    'title': {'simpleText': 'Liked Music'},
+                  },
+                },
+                {
+                  'playlistAddToOptionRenderer': {
+                    'playlistId': 'VLSE',
+                    'title': {'simpleText': 'Episodes for Later'},
+                  },
+                },
+                {
+                  'playlistAddToOptionRenderer': {
+                    'playlistId': 'WL',
+                    'title': {'simpleText': 'Watch Later'},
+                  },
+                },
+                {
+                  'playlistAddToOptionRenderer': {
+                    'playlistId': 'PL_OK',
+                    'title': {'simpleText': 'Roadtrip'},
+                    'containsSelectedVideos': 'SOME',
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      };
+
+      final targets = LibraryParser.parseAddToPlaylistTargets(raw);
+      expect(targets, hasLength(1));
+      expect(targets.single.playlistId, 'PL_OK');
+      expect(targets.single.containsVideo, isTrue);
+    });
+
+    test(
+      'PlaylistParser.parse never marks LM as editable even with setVideoId',
+      () {
+        final playlist = PlaylistParser.parse(
+          {'tabs': const []},
+          'VLLM',
+          tracks: [
+            VideoDetailed(
+              type: 'VIDEO',
+              videoId: 'abc12345678',
+              name: 'Liked Song',
+              artists: const [],
+              thumbnails: const [],
+              setVideoId: 'SET_LM_1',
+            ),
+          ],
+        );
+        expect(playlist.isEditable, isFalse);
+      },
+    );
   });
 
   group('Existing parser auth-state extensions', () {
@@ -503,6 +567,74 @@ void main() {
       expect(parsed!.videoId, 'abc12345678');
       expect(parsed.setVideoId, 'SET_999');
     });
+
+    test(
+      'VideoParser.parsePlaylistVideo extracts playlistSetVideoId and menu remove fallback',
+      () {
+        final withPlaylistSetVideoId = {
+          'playlistItemData': {
+            'videoId': 'abc12345678',
+            'playlistSetVideoId': 'PSET_123',
+          },
+          'flexColumns': [
+            {
+              'musicResponsiveListItemFlexColumnRenderer': {
+                'text': {
+                  'runs': [
+                    {'text': 'Song B'},
+                  ],
+                },
+              },
+            },
+          ],
+        };
+        expect(
+          VideoParser.parsePlaylistVideo(withPlaylistSetVideoId)?.setVideoId,
+          'PSET_123',
+        );
+
+        final withMenuRemoveEndpoint = {
+          'playlistItemData': {'videoId': 'abc12345678'},
+          'flexColumns': [
+            {
+              'musicResponsiveListItemFlexColumnRenderer': {
+                'text': {
+                  'runs': [
+                    {'text': 'Song C'},
+                  ],
+                },
+              },
+            },
+          ],
+          'menu': {
+            'menuRenderer': {
+              'items': [
+                {
+                  'menuServiceItemRenderer': {
+                    'serviceEndpoint': {
+                      'playlistEditEndpoint': {
+                        'playlistId': 'PL_1',
+                        'actions': [
+                          {
+                            'action': 'ACTION_REMOVE_VIDEO',
+                            'setVideoId': 'MENU_SET_456',
+                            'removedVideoId': 'abc12345678',
+                          },
+                        ],
+                      },
+                    },
+                  },
+                },
+              ],
+            },
+          },
+        };
+        expect(
+          VideoParser.parsePlaylistVideo(withMenuRemoveEndpoint)?.setVideoId,
+          'MENU_SET_456',
+        );
+      },
+    );
 
     test('ArtistParser.parse extracts isSubscribed', () {
       final raw = {

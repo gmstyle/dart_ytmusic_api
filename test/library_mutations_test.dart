@@ -166,14 +166,88 @@ void main() {
 
     test('throws when mutation returns non-succeeded status', () async {
       final ctx = await _createAuthenticatedYt(
-        responder: (_, _) => {'status': 'STATUS_FAILED'},
+        responder: (_, _) => {
+          'status': 'STATUS_FAILED',
+          'actions': [
+            {
+              'notificationActionRenderer': {
+                'responseText': {'simpleText': 'Playlist not found'},
+              },
+            },
+          ],
+        },
       );
 
       await expectLater(
         () => ctx.yt.renamePlaylist('PL_1', 'Test'),
-        throwsException,
+        throwsA(
+          isA<Exception>().having(
+            (e) => e.toString(),
+            'message',
+            contains('Playlist not found'),
+          ),
+        ),
       );
     });
+
+    test(
+      'addVideosToPlaylist treats duplicate-confirm STATUS_FAILED as idempotent when allowDuplicates is false',
+      () async {
+        final ctx = await _createAuthenticatedYt(
+          responder: (_, _) => {
+            'status': 'STATUS_FAILED',
+            'actions': [
+              {
+                'openPopupAction': {
+                  'popup': {
+                    'confirmDialogRenderer': {
+                      'title': {'simpleText': 'Already in playlist'},
+                      'confirmButton': {
+                        'buttonRenderer': {
+                          'serviceEndpoint': {
+                            'playlistEditEndpoint': {
+                              'playlistId': 'PL_1',
+                              'actions': [
+                                {
+                                  'action': 'ACTION_ADD_VIDEO',
+                                  'addedVideoId': 'abc12345678',
+                                  'dedupeOption': 'DEDUPE_OPTION_SKIP',
+                                },
+                              ],
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            ],
+          },
+        );
+
+        await ctx.yt.addVideosToPlaylist('PL_1', const ['abc12345678']);
+        expect(ctx.requests, hasLength(1));
+      },
+    );
+
+    test(
+      'addVideosToPlaylist sends DEDUPE_OPTION_SKIP when allowDuplicates is true',
+      () async {
+        final ctx = await _createAuthenticatedYt();
+
+        await ctx.yt.addVideosToPlaylist('PL_1', const [
+          'abc12345678',
+        ], allowDuplicates: true);
+        expect(ctx.requests.single.body['actions'], [
+          {
+            'action': 'ACTION_ADD_VIDEO',
+            'addedVideoId': 'abc12345678',
+            'dedupeOption': 'DEDUPE_OPTION_SKIP',
+          },
+        ]);
+      },
+    );
 
     test('getLibraryPage sends browseId and continuation properly', () async {
       final ctx = await _createAuthenticatedYt(

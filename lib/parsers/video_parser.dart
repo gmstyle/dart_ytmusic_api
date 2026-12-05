@@ -199,7 +199,26 @@ class VideoParser {
       ]).map((item) => ThumbnailFull.fromMap(item)).toList(),
       isExplicit: hasExplicitBadge(item),
       isPlayable: !isGreyedOutItem(item),
-      setVideoId: traverseString(item, ["playlistItemData", "setVideoId"]),
+      setVideoId: _setVideoIdFromItem(item),
     );
+  }
+
+  static String? _setVideoIdFromItem(dynamic item) {
+    final direct =
+        traverseString(item, ["playlistItemData", "playlistSetVideoId"]) ??
+        traverseString(item, ["playlistItemData", "setVideoId"]);
+    if (direct != null && direct.isNotEmpty) return direct;
+    for (final endpoint in traverseList(item, ["playlistEditEndpoint"])) {
+      if (endpoint is! Map) continue;
+      final actions = endpoint["actions"];
+      if (actions is! List) continue;
+      for (final action in actions) {
+        if (action is Map && action["action"] == "ACTION_REMOVE_VIDEO") {
+          final id = action["setVideoId"] as String?;
+          if (id != null && id.isNotEmpty) return id;
+        }
+      }
+    }
+    return null;
   }
 }
