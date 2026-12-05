@@ -228,6 +228,15 @@ void main() {
 
         await ctx.yt.addVideosToPlaylist('PL_1', const ['abc12345678']);
         expect(ctx.requests, hasLength(1));
+
+        // Partial duplicate in a multi-video batch must still fail.
+        await expectLater(
+          () => ctx.yt.addVideosToPlaylist('PL_1', const [
+            'abc12345678',
+            'xyz98765432',
+          ]),
+          throwsException,
+        );
       },
     );
 

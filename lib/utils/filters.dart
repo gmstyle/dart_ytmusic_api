@@ -135,3 +135,12 @@ LikeStatus? _likeStatusFromWire(dynamic raw) {
     _ => null,
   };
 }
+
+/// True for YouTube Music system playlists (`LM`, `SE`, `WL`) that cannot be
+/// edited via `browse/edit_playlist` or deleted via `playlist/delete`.
+bool isSystemPlaylistId(String playlistId) {
+  final normalized = playlistId.startsWith('VL')
+      ? playlistId.substring(2)
+      : playlistId;
+  return normalized == 'LM' || normalized == 'SE' || normalized == 'WL';
+}

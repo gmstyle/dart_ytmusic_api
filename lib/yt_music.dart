@@ -1896,6 +1896,8 @@ class YTMusic {
     // YouTube Music returns STATUS_FAILED + confirmDialogRenderer whose confirm
     // button retries ACTION_ADD_VIDEO with DEDUPE_OPTION_SKIP when the video is
     // already in the playlist.
+    final duplicateVideoIds = <String>{};
+    var sawUntargetedDuplicateRetry = false;
     for (final endpoint in traverseList(response, ['playlistEditEndpoint'])) {
       if (endpoint is! Map) continue;
       final actions = endpoint['actions'];
@@ -1904,9 +1906,21 @@ class YTMusic {
         if (action is Map &&
             action['action'] == 'ACTION_ADD_VIDEO' &&
             action['dedupeOption'] == 'DEDUPE_OPTION_SKIP') {
-          return true;
+          final vid = action['addedVideoId'] as String?;
+          if (vid != null && vid.isNotEmpty) {
+            duplicateVideoIds.add(vid);
+          } else {
+            sawUntargetedDuplicateRetry = true;
+          }
         }
       }
+    }
+    if (duplicateVideoIds.isNotEmpty &&
+        requestedVideoIds.every(duplicateVideoIds.contains)) {
+      return true;
+    }
+    if (sawUntargetedDuplicateRetry && requestedVideoIds.length == 1) {
+      return true;
     }
 
     // Some responses still populate playlistEditResults with added setVideoIds.

@@ -26,13 +26,6 @@ class LibraryParser {
     );
   }
 
-  static bool _isSystemPlaylistId(String playlistId) {
-    final normalized = playlistId.startsWith('VL')
-        ? playlistId.substring(2)
-        : playlistId;
-    return normalized == 'LM' || normalized == 'SE' || normalized == 'WL';
-  }
-
   static List<PlaylistAddTarget> parseAddToPlaylistTargets(dynamic data) {
     final targets = <PlaylistAddTarget>[];
     for (final raw in traverseList(data, ['playlistAddToOptionRenderer'])) {
@@ -41,7 +34,7 @@ class LibraryParser {
       final title = _runsText(raw['title']) ?? '';
       if (playlistId.isEmpty ||
           title.isEmpty ||
-          _isSystemPlaylistId(playlistId)) {
+          isSystemPlaylistId(playlistId)) {
         continue;
       }
       final contains = raw['containsSelectedVideos'];
