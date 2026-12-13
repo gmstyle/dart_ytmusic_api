@@ -735,6 +735,7 @@ class YTMusic {
       isExplicit: nextInfo.isExplicit,
       artists: nextInfo.artists,
       likeStatus: nextInfo.likeStatus,
+      musicVideoType: nextInfo.musicVideoType,
     );
     if (song.videoId != videoId) {
       throw Exception("Invalid videoId");
@@ -755,6 +756,7 @@ class YTMusic {
       bool isExplicit,
       List<ArtistBasic> artists,
       LikeStatus? likeStatus,
+      String? musicVideoType,
     })
   >
   _getCurrentTrackInfoFromNext(String videoId) async {
@@ -776,7 +778,8 @@ class YTMusic {
           ? contents[0]
           : null;
       final current = firstItem is Map
-          ? firstItem['playlistPanelVideoRenderer']
+          ? (firstItem['playlistPanelVideoRenderer'] ??
+                firstItem['playlistPanelVideoWrapperRenderer']?['primaryRenderer']?['playlistPanelVideoRenderer'])
           : null;
       final likeStatus =
           parseLikeStatus(nextData?['playerOverlays'], videoId: videoId) ??
@@ -789,10 +792,12 @@ class YTMusic {
           isExplicit: false,
           artists: const <ArtistBasic>[],
           likeStatus: likeStatus,
+          musicVideoType: null,
         );
       }
 
       final isExplicit = hasExplicitBadge(current);
+      final musicVideoType = parseMusicVideoType(current);
       final bylineRuns = current?['longBylineText']?['runs'] as List<dynamic>?;
       final longArtists = parseArtistRuns(bylineRuns);
       final artists = longArtists.isNotEmpty
@@ -814,6 +819,7 @@ class YTMusic {
                 isExplicit: isExplicit,
                 artists: artists,
                 likeStatus: likeStatus,
+                musicVideoType: musicVideoType,
               );
             }
           }
@@ -840,6 +846,7 @@ class YTMusic {
             isExplicit: isExplicit,
             artists: artists,
             likeStatus: likeStatus,
+            musicVideoType: musicVideoType,
           );
         }
       }
@@ -849,6 +856,7 @@ class YTMusic {
         isExplicit: isExplicit,
         artists: artists,
         likeStatus: likeStatus,
+        musicVideoType: musicVideoType,
       );
     } catch (_) {
       return (
@@ -856,6 +864,7 @@ class YTMusic {
         isExplicit: false,
         artists: const <ArtistBasic>[],
         likeStatus: null,
+        musicVideoType: null,
       );
     }
   }
@@ -934,7 +943,7 @@ class YTMusic {
 
   UpNextsDetails _watchTrackToUpNext(WatchTrack track) {
     return UpNextsDetails(
-      type: 'SONG',
+      type: isMusicVideoType(track.musicVideoType) ? 'VIDEO' : 'SONG',
       videoId: track.videoId,
       title: track.title,
       artists: track.artists,
@@ -942,6 +951,7 @@ class YTMusic {
       duration: track.duration,
       thumbnails: track.thumbnails,
       isExplicit: track.isExplicit,
+      musicVideoType: track.musicVideoType,
     );
   }
 
@@ -969,6 +979,7 @@ class YTMusic {
       data,
       isExplicit: nextInfo.isExplicit,
       artists: nextInfo.artists,
+      musicVideoType: nextInfo.musicVideoType,
     );
     if (video.videoId != videoId) {
       throw Exception("Invalid videoId");

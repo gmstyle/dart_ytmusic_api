@@ -83,6 +83,7 @@ class WatchParser {
       duration: duration,
       thumbnails: thumbnails,
       isExplicit: hasExplicitBadge(renderer),
+      musicVideoType: parseMusicVideoType(renderer),
     );
   }
 
@@ -114,6 +115,7 @@ class WatchParser {
                     duration: track.duration,
                     thumbnails: track.thumbnails,
                     isExplicit: track.isExplicit,
+                    musicVideoType: track.musicVideoType,
                     counterpart: counterpart,
                   )
                 : track,

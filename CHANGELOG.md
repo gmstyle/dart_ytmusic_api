@@ -2,6 +2,10 @@
 
 **New Features**
 - Added native YouTube Music playlist suggestions support (`YTMusic.getPlaylistSuggestions`, `PlaylistSuggestionsResult`, `PlaylistFull.suggestionsContinuation`, `PlaylistParser.extractSuggestionsContinuation`, and `PlaylistParser.parseSuggestionsPage`).
+- Exposed `musicVideoType` on `SongDetailed`, `VideoDetailed`, `SongFull`, `WatchTrack`, and `UpNextsDetails`, along with `parseMusicVideoType` and `isMusicVideoType` helpers.
+
+**Fixes**
+- Derive `SONG` vs `VIDEO` `type` accurately from Innertube `musicVideoType` across playlist, song, album, video, and watch-playlist parsers so audio tracks (`MUSIC_VIDEO_TYPE_ATV`) in playlists are no longer misclassified as videos.
 
 ## 1.9.7
 

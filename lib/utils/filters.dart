@@ -144,3 +144,44 @@ bool isSystemPlaylistId(String playlistId) {
       : playlistId;
   return normalized == 'LM' || normalized == 'SE' || normalized == 'WL';
 }
+
+/// Extracts YouTube Music's `musicVideoType` (e.g. `MUSIC_VIDEO_TYPE_ATV`,
+/// `MUSIC_VIDEO_TYPE_OMV`, `MUSIC_VIDEO_TYPE_UGC`) from a player response,
+/// watch panel renderer, list row, or two-row card.
+String? parseMusicVideoType(dynamic item) {
+  if (item is! Map) return null;
+  return traverseString(item, ['videoDetails', 'musicVideoType']) ??
+      traverseString(item['overlay'] ?? item['thumbnailOverlay'], [
+        'playNavigationEndpoint',
+        'watchEndpoint',
+        'watchEndpointMusicSupportedConfigs',
+        'watchEndpointMusicConfig',
+        'musicVideoType',
+      ]) ??
+      traverseString(item['navigationEndpoint'], [
+        'watchEndpoint',
+        'watchEndpointMusicSupportedConfigs',
+        'watchEndpointMusicConfig',
+        'musicVideoType',
+      ]) ??
+      traverseString(item['flexColumns'], [
+        'navigationEndpoint',
+        'watchEndpoint',
+        'watchEndpointMusicSupportedConfigs',
+        'watchEndpointMusicConfig',
+        'musicVideoType',
+      ]) ??
+      traverseString(item, ['watchEndpointMusicConfig', 'musicVideoType']);
+}
+
+/// Whether an Innertube `musicVideoType` identifies an actual video
+/// (`OMV`, `UGC`, or `OFFICIAL_SOURCE_MUSIC`) rather than an audio-only
+/// track (`ATV`), uploaded track, or podcast episode.
+bool isMusicVideoType(String? musicVideoType) {
+  return switch (musicVideoType) {
+    'MUSIC_VIDEO_TYPE_OMV' ||
+    'MUSIC_VIDEO_TYPE_UGC' ||
+    'MUSIC_VIDEO_TYPE_OFFICIAL_SOURCE_MUSIC' => true,
+    _ => false,
+  };
+}

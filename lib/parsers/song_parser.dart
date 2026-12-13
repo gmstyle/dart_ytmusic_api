@@ -12,6 +12,7 @@ class SongParser {
     bool isExplicit = false,
     List<ArtistBasic>? artists,
     LikeStatus? likeStatus,
+    String? musicVideoType,
   }) {
     final parsedArtists = (artists != null && artists.isNotEmpty)
         ? artists
@@ -21,8 +22,11 @@ class SongParser {
               artistId: traverseString(data, ["videoDetails", "channelId"]),
             ),
           ];
+    final resolvedMusicVideoType =
+        traverseString(data, ["videoDetails", "musicVideoType"]) ??
+        musicVideoType;
     return SongFull(
-      type: "SONG",
+      type: isMusicVideoType(resolvedMusicVideoType) ? "VIDEO" : "SONG",
       videoId: traverseString(data, ["videoDetails", "videoId"]) ?? '',
       name: traverseString(data, ["videoDetails", "title"]) ?? '',
       artists: parsedArtists,
@@ -52,6 +56,7 @@ class SongParser {
       album: album,
       isExplicit: isExplicit,
       likeStatus: likeStatus,
+      musicVideoType: resolvedMusicVideoType,
     );
   }
 
@@ -153,8 +158,10 @@ class SongParser {
       albumId = traverseString(album, ["browseId"]);
     }
 
+    final musicVideoType = parseMusicVideoType(item);
+
     return SongDetailed(
-      type: "SONG",
+      type: isMusicVideoType(musicVideoType) ? "VIDEO" : "SONG",
       videoId: _videoIdFromItem(item) ?? '',
       name: traverseString(title, ["text"]) ?? '',
       artists: artists,
@@ -172,6 +179,7 @@ class SongParser {
       albumId: albumId,
       isExplicit: hasExplicitBadge(item),
       isPlayable: !isGreyedOutItem(item),
+      musicVideoType: musicVideoType,
     );
   }
 
@@ -182,8 +190,9 @@ class SongParser {
     final fallbackName = subtitleRuns.isNotEmpty
         ? traverseString(subtitleRuns.first, ['text'])
         : null;
+    final musicVideoType = parseMusicVideoType(item);
     return SongDetailed(
-      type: 'SONG',
+      type: isMusicVideoType(musicVideoType) ? 'VIDEO' : 'SONG',
       videoId: _videoIdFromItem(item) ?? '',
       name: traverseString(item, ['title', 'text']) ?? '',
       artists: artists.isNotEmpty
@@ -198,6 +207,7 @@ class SongParser {
       ]).map((t) => ThumbnailFull.fromMap(t)).toList(),
       isExplicit: hasExplicitBadge(item),
       isPlayable: !isGreyedOutItem(item),
+      musicVideoType: musicVideoType,
     );
   }
 
@@ -215,8 +225,10 @@ class SongParser {
       '',
     );
 
+    final musicVideoType = parseMusicVideoType(item);
+
     return SongDetailed(
-      type: "SONG",
+      type: isMusicVideoType(musicVideoType) ? "VIDEO" : "SONG",
       videoId: _videoIdFromItem(item) ?? '',
       name: traverseString(title, ["text"]) ?? '',
       artists: artistsOrFallback(parseArtistRuns(columns), artistBasic),
@@ -232,6 +244,7 @@ class SongParser {
       ]).map((item) => ThumbnailFull.fromMap(item)).toList(),
       isExplicit: hasExplicitBadge(item),
       isPlayable: !isGreyedOutItem(item),
+      musicVideoType: musicVideoType,
     );
   }
 
@@ -255,8 +268,10 @@ class SongParser {
       albumId = traverseString(album, ["browseId"]);
     }
 
+    final musicVideoType = parseMusicVideoType(item);
+
     return SongDetailed(
-      type: "SONG",
+      type: isMusicVideoType(musicVideoType) ? "VIDEO" : "SONG",
       videoId: _videoIdFromItem(item) ?? '',
       name: traverseString(title, ["text"]) ?? '',
       artists: artistsOrFallback(parseArtistRuns(columns), artistBasic),
@@ -274,6 +289,7 @@ class SongParser {
       albumId: albumId,
       isExplicit: hasExplicitBadge(item),
       isPlayable: !isGreyedOutItem(item),
+      musicVideoType: musicVideoType,
     );
   }
 
@@ -321,8 +337,10 @@ class SongParser {
       "runs",
     ]).firstWhere(isDuration, orElse: () => null);
 
+    final musicVideoType = parseMusicVideoType(item);
+
     return SongDetailed(
-      type: "SONG",
+      type: isMusicVideoType(musicVideoType) ? "VIDEO" : "SONG",
       videoId: _videoIdFromItem(item) ?? '',
       name: traverseString(title, ["text"]) ?? '',
       artists: _albumTrackArtists(item, albumArtists),
@@ -331,6 +349,7 @@ class SongParser {
       thumbnails: thumbnails,
       isExplicit: hasExplicitBadge(item),
       isPlayable: !isGreyedOutItem(item),
+      musicVideoType: musicVideoType,
     );
   }
 

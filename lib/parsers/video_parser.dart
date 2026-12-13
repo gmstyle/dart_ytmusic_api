@@ -9,9 +9,15 @@ class VideoParser {
     dynamic data, {
     bool isExplicit = false,
     List<ArtistBasic>? artists,
+    String? musicVideoType,
   }) {
+    final resolvedMusicVideoType =
+        traverseString(data, ["videoDetails", "musicVideoType"]) ??
+        musicVideoType;
     return VideoFull(
-      type: "VIDEO",
+      type: resolvedMusicVideoType == null
+          ? "VIDEO"
+          : (isMusicVideoType(resolvedMusicVideoType) ? "VIDEO" : "SONG"),
       videoId: traverseString(data, ["videoDetails", "videoId"]) ?? '',
       name: traverseString(data, ["videoDetails", "title"]) ?? '',
       artists: artists != null && artists.isNotEmpty
@@ -51,7 +57,7 @@ class VideoParser {
         "microformatDataRenderer",
         "uploadDate",
       ]),
-      musicVideoType: traverseString(data, ["videoDetails", "musicVideoType"]),
+      musicVideoType: resolvedMusicVideoType,
       isExplicit: isExplicit,
     );
   }
@@ -104,8 +110,12 @@ class VideoParser {
       }
     }
 
+    final musicVideoType = parseMusicVideoType(item);
+
     return VideoDetailed(
-      type: "VIDEO",
+      type: musicVideoType == null
+          ? "VIDEO"
+          : (isMusicVideoType(musicVideoType) ? "VIDEO" : "SONG"),
       videoId: _videoIdFromItem(item) ?? '',
       name: traverseString(title, ["text"]) ?? '',
       artists: artists,
@@ -116,6 +126,7 @@ class VideoParser {
       viewCount: viewCount,
       isExplicit: hasExplicitBadge(item),
       isPlayable: !isGreyedOutItem(item),
+      musicVideoType: musicVideoType,
     );
   }
 
@@ -123,8 +134,12 @@ class VideoParser {
     dynamic item,
     ArtistBasic artistBasic,
   ) {
+    final musicVideoType = parseMusicVideoType(item);
+
     return VideoDetailed(
-      type: "VIDEO",
+      type: musicVideoType == null
+          ? "VIDEO"
+          : (isMusicVideoType(musicVideoType) ? "VIDEO" : "SONG"),
       videoId: traverseString(item, ["videoId"]) ?? '',
       name: traverseString(item, ["runs", "text"]) ?? '',
       artists: artistsOrFallback(parseArtistsFromSubtitle(item), artistBasic),
@@ -134,6 +149,7 @@ class VideoParser {
       ]).map((item) => ThumbnailFull.fromMap(item)).toList(),
       isExplicit: hasExplicitBadge(item),
       isPlayable: !isGreyedOutItem(item),
+      musicVideoType: musicVideoType,
     );
   }
 
@@ -189,8 +205,12 @@ class VideoParser {
       return null;
     }
 
+    final musicVideoType = parseMusicVideoType(item);
+
     return VideoDetailed(
-      type: "VIDEO",
+      type: musicVideoType == null
+          ? "VIDEO"
+          : (isMusicVideoType(musicVideoType) ? "VIDEO" : "SONG"),
       videoId: videoId,
       name: traverseString(title, ["text"]) ?? '',
       artists: artists,
@@ -203,6 +223,7 @@ class VideoParser {
       isExplicit: hasExplicitBadge(item),
       isPlayable: !isGreyedOutItem(item),
       setVideoId: _setVideoIdFromItem(item),
+      musicVideoType: musicVideoType,
     );
   }
 

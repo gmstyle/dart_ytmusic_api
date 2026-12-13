@@ -224,6 +224,10 @@ class SongDetailed with HasArtists implements SearchResult {
   /// by [YTMusic.resolvePlayableVideoId] (YouTube Music canonical redirect).
   final String? originalVideoId;
 
+  /// Innertube `musicVideoType` (e.g. `MUSIC_VIDEO_TYPE_ATV`, `MUSIC_VIDEO_TYPE_OMV`),
+  /// or `null` when absent from the response.
+  final String? musicVideoType;
+
   SongDetailed({
     required this.type,
     required this.videoId,
@@ -238,6 +242,7 @@ class SongDetailed with HasArtists implements SearchResult {
     this.isExplicit = false,
     this.isPlayable = true,
     this.originalVideoId,
+    this.musicVideoType,
   }) : artists = coalesceArtists(artists: artists, artist: artist);
 
   SongDetailed.fromMap(Map<String, dynamic> map)
@@ -254,13 +259,15 @@ class SongDetailed with HasArtists implements SearchResult {
       albumId = map['albumId'] as String?,
       isExplicit = map['isExplicit'] as bool? ?? false,
       isPlayable = map['isPlayable'] as bool? ?? true,
-      originalVideoId = map['originalVideoId'] as String?;
+      originalVideoId = map['originalVideoId'] as String?,
+      musicVideoType = map['musicVideoType'] as String?;
 
   /// Copy with optional field overrides (used when resolving playable ids).
   SongDetailed copyWith({
     String? videoId,
     bool? isPlayable,
     String? originalVideoId,
+    String? musicVideoType,
   }) {
     return SongDetailed(
       type: type,
@@ -275,6 +282,7 @@ class SongDetailed with HasArtists implements SearchResult {
       isExplicit: isExplicit,
       isPlayable: isPlayable ?? this.isPlayable,
       originalVideoId: originalVideoId ?? this.originalVideoId,
+      musicVideoType: musicVideoType ?? this.musicVideoType,
     );
   }
 }
@@ -304,6 +312,10 @@ class VideoDetailed with HasArtists implements SearchResult {
   /// reorder this entry in an editable YouTube Music playlist.
   final String? setVideoId;
 
+  /// Innertube `musicVideoType` (e.g. `MUSIC_VIDEO_TYPE_ATV`, `MUSIC_VIDEO_TYPE_OMV`),
+  /// or `null` when absent from the response.
+  final String? musicVideoType;
+
   VideoDetailed({
     required this.type,
     required this.videoId,
@@ -316,6 +328,7 @@ class VideoDetailed with HasArtists implements SearchResult {
     this.isExplicit = false,
     this.isPlayable = true,
     this.setVideoId,
+    this.musicVideoType,
   }) : artists = coalesceArtists(artists: artists, artist: artist);
 
   VideoDetailed.fromMap(Map<String, dynamic> map)
@@ -330,7 +343,8 @@ class VideoDetailed with HasArtists implements SearchResult {
       viewCount = map['viewCount'] as String?,
       isExplicit = map['isExplicit'] as bool? ?? false,
       isPlayable = map['isPlayable'] as bool? ?? true,
-      setVideoId = map['setVideoId'] as String?;
+      setVideoId = map['setVideoId'] as String?,
+      musicVideoType = map['musicVideoType'] as String?;
 }
 
 class ArtistDetailed implements SearchResult {
@@ -461,6 +475,9 @@ class SongFull with HasArtists implements SearchResult {
   /// or `null` when unavailable (e.g., signed-out session).
   final LikeStatus? likeStatus;
 
+  /// Innertube `musicVideoType` from `/player` or `/next`, or `null` when absent.
+  final String? musicVideoType;
+
   SongFull({
     required this.type,
     required this.videoId,
@@ -478,6 +495,7 @@ class SongFull with HasArtists implements SearchResult {
     this.album,
     this.isExplicit = false,
     this.likeStatus,
+    this.musicVideoType,
   }) : artists = coalesceArtists(artists: artists, artist: artist);
 
   SongFull.fromMap(Map<String, dynamic> map)
@@ -502,7 +520,8 @@ class SongFull with HasArtists implements SearchResult {
         'DISLIKE' => LikeStatus.dislike,
         'INDIFFERENT' => LikeStatus.indifferent,
         _ => null,
-      };
+      },
+      musicVideoType = map['musicVideoType'] as String?;
 
   @override
   String toString() {
@@ -1056,6 +1075,9 @@ class UpNextsDetails with HasArtists {
   /// Whether YouTube Music marks this queued song with the "Explicit" content badge.
   final bool isExplicit;
 
+  /// Innertube `musicVideoType`, or `null` when absent.
+  final String? musicVideoType;
+
   UpNextsDetails({
     required this.type,
     required this.videoId,
@@ -1066,6 +1088,7 @@ class UpNextsDetails with HasArtists {
     required this.duration,
     required this.thumbnails,
     this.isExplicit = false,
+    this.musicVideoType,
   }) : artists = coalesceArtists(artists: artists, artist: artist);
 
   // Construtor nomeado para criar uma UpNextsDetails a partir de um mapa
@@ -1079,11 +1102,12 @@ class UpNextsDetails with HasArtists {
       thumbnails = (map['thumbnails'] as List)
           .map((item) => ThumbnailFull.fromMap(item))
           .toList(),
-      isExplicit = map['isExplicit'] as bool? ?? false;
+      isExplicit = map['isExplicit'] as bool? ?? false,
+      musicVideoType = map['musicVideoType'] as String?;
 
   @override
   String toString() {
-    return 'UpNextsDetails(type: $type, videoId: $videoId, title: $title, artists: $artists, album: $album, duration: $duration, thumbnails: $thumbnails, isExplicit: $isExplicit)';
+    return 'UpNextsDetails(type: $type, videoId: $videoId, title: $title, artists: $artists, album: $album, duration: $duration, thumbnails: $thumbnails, isExplicit: $isExplicit, musicVideoType: $musicVideoType)';
   }
 }
 
@@ -1155,6 +1179,7 @@ class WatchTrack with HasArtists {
   final int duration;
   final List<ThumbnailFull> thumbnails;
   final bool isExplicit;
+  final String? musicVideoType;
   final WatchTrack? counterpart;
 
   WatchTrack({
@@ -1166,6 +1191,7 @@ class WatchTrack with HasArtists {
     required this.duration,
     required this.thumbnails,
     this.isExplicit = false,
+    this.musicVideoType,
     this.counterpart,
   }) : artists = coalesceArtists(artists: artists, artist: artist);
 }
