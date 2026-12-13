@@ -1,4 +1,4 @@
-## Unreleased
+## 1.10.0
 
 **New Features**
 - Added native YouTube Music playlist suggestions support (`YTMusic.getPlaylistSuggestions`, `PlaylistSuggestionsResult`, `PlaylistFull.suggestionsContinuation`, `PlaylistParser.extractSuggestionsContinuation`, and `PlaylistParser.parseSuggestionsPage`).
