@@ -1,0 +1,298 @@
+@Tags(['live'])
+@Timeout(Duration(minutes: 3))
+library;
+
+import 'dart:io';
+
+import 'package:dart_ytmusic_api/dart_ytmusic_api.dart';
+import 'package:test/test.dart';
+
+void main() {
+  final runLive = Platform.environment['YTM_LIVE_TESTS'] == '1';
+  final cookies = Platform.environment['YTM_COOKIES']?.trim() ?? '';
+  final runMutations = Platform.environment['YTM_LIVE_MUTATIONS'] == '1';
+
+  group(
+    'Guest — Live Config & Core APIs',
+    () {
+      late YTMusic yt;
+      late String sampleVideoId;
+
+      setUpAll(() async {
+        yt = YTMusic.withClient();
+        await yt.initialize(gl: 'US', hl: 'en');
+        final songs = await yt.searchSongs('daft punk get lucky', limit: 5);
+        expect(songs, isNotEmpty);
+        sampleVideoId = songs.first.videoId;
+      });
+
+      test('initialize populates live config', () {
+        expect(yt.hasInitialized, isTrue);
+        expect(yt.config['INNERTUBE_CLIENT_VERSION'], isNotEmpty);
+        expect(yt.config['VISITOR_DATA'], isNotEmpty);
+      });
+
+      test('home and explore endpoints return valid structures', () async {
+        final home = await yt.getHome();
+        expect(home.sections, isNotEmpty);
+
+        final moods = await yt.getMoodCategories();
+        expect(moods.sections, isNotEmpty);
+        final firstList = moods.sections.values.first;
+        expect(firstList, isNotEmpty);
+        final moodPlaylists = await yt.getMoodPlaylists(firstList.first.params);
+        expect(moodPlaylists, isA<List<PlaylistDetailed>>());
+
+        final charts = await yt.getCharts(country: 'US');
+        expect(charts.videos, isA<List<ChartPlaylist>>());
+        expect(charts.artists, isA<List<ChartArtist>>());
+
+        final newReleases = await yt.getNewReleases();
+        expect(
+          newReleases.albums.isNotEmpty || newReleases.videos.isNotEmpty,
+          isTrue,
+        );
+      });
+
+      test('search family returns typed results', () async {
+        final suggestions = await yt.getSearchSuggestions('daft punk');
+        expect(suggestions, isNotEmpty);
+
+        final all = await yt.search('daft punk', limit: 10);
+        expect(all, isNotEmpty);
+
+        final songs = await yt.searchSongs('daft punk get lucky', limit: 5);
+        expect(songs, isNotEmpty);
+        expect(songs.first.videoId, isNotEmpty);
+        expect(songs.first.name, isNotEmpty);
+        expect(songs.first.artists, isNotEmpty);
+
+        final videos = await yt.searchVideos('daft punk', limit: 5);
+        expect(videos, isNotEmpty);
+        expect(videos.first.videoId, isNotEmpty);
+
+        final artists = await yt.searchArtists('daft punk', limit: 5);
+        expect(artists, isNotEmpty);
+        expect(artists.first.artistId, isNotEmpty);
+
+        final albums = await yt.searchAlbums(
+          'random access memories',
+          limit: 5,
+        );
+        expect(albums, isNotEmpty);
+        expect(albums.first.albumId, isNotEmpty);
+        expect(albums.first.artists, isNotEmpty);
+
+        final playlists = await yt.searchPlaylists('chill', limit: 5);
+        expect(playlists, isNotEmpty);
+        expect(playlists.first.playlistId, isNotEmpty);
+
+        final podcasts = await yt.searchPodcasts('tech', limit: 5);
+        expect(podcasts, isA<List<PodcastDetailed>>());
+
+        final episodes = await yt.searchEpisodes('tech', limit: 5);
+        expect(episodes, isA<List<EpisodeDetailed>>());
+
+        final profiles = await yt.searchProfiles('music', limit: 5);
+        expect(profiles, isA<List<ProfileDetailed>>());
+      });
+
+      test('song, video, lyrics, timed lyrics, watch, and related', () async {
+        final song = await yt.getSong(sampleVideoId);
+        expect(song.videoId, equals(sampleVideoId));
+        expect(song.name, isNotEmpty);
+
+        final video = await yt.getVideo(sampleVideoId);
+        expect(video.videoId, equals(sampleVideoId));
+        expect(video.name, isNotEmpty);
+
+        final lyrics = await yt.getLyrics(sampleVideoId);
+        if (lyrics != null) {
+          expect(lyrics, isNotEmpty);
+        }
+
+        final timedLyrics = await yt.getTimedLyrics(sampleVideoId);
+        if (timedLyrics != null) {
+          expect(timedLyrics.timedLyricsData, isA<List<TimedLyricsData>>());
+        }
+
+        final upNexts = await yt.getUpNexts(sampleVideoId);
+        expect(upNexts, isNotEmpty);
+
+        final watch = await yt.getWatchPlaylist(videoId: sampleVideoId);
+        expect(watch.tracks, isNotEmpty);
+
+        if (watch.relatedBrowseId != null) {
+          final related = await yt.getSongRelated(watch.relatedBrowseId!);
+          expect(related, isA<List<RelatedSection>>());
+        }
+      });
+
+      test('artist, album, and playlist endpoints', () async {
+        final artists = await yt.searchArtists('daft punk', limit: 3);
+        expect(artists, isNotEmpty);
+        final artistId = artists.first.artistId;
+
+        final artist = await yt.getArtist(artistId);
+        expect(artist.artistId, equals(artistId));
+        expect(artist.name, isNotEmpty);
+
+        expect(await yt.getArtistSongs(artistId), isA<List<SongDetailed>>());
+        expect(await yt.getArtistAlbums(artistId), isA<List<AlbumDetailed>>());
+        expect(await yt.getArtistSingles(artistId), isA<List<AlbumDetailed>>());
+        expect(await yt.getArtistVideos(artistId), isA<List<VideoDetailed>>());
+
+        final albums = await yt.searchAlbums(
+          'random access memories',
+          limit: 3,
+        );
+        expect(albums, isNotEmpty);
+        final album = await yt.getAlbum(albums.first.albumId);
+        expect(album.songs, isNotEmpty);
+
+        final playlistId = album.playlistId;
+        if (playlistId.isNotEmpty) {
+          final browseId = await yt.getAlbumBrowseId(playlistId);
+          expect(browseId, isNotNull);
+
+          final playlist = await yt.getPlaylist(playlistId, limit: 10);
+          expect(playlist.playlistId, isNotEmpty);
+          expect(playlist.tracks, isNotEmpty);
+
+          final playlistVideos = await yt.getPlaylistVideos(playlistId);
+          expect(playlistVideos, isNotEmpty);
+        }
+      });
+
+      test('podcast, episode, and user endpoints', () async {
+        var podcasts = await yt.searchPodcasts('lex fridman', limit: 3);
+        if (podcasts.isEmpty) {
+          podcasts = await yt.searchPodcasts('tech', limit: 3);
+        }
+        if (podcasts.isNotEmpty) {
+          final podcast = await yt.getPodcast(
+            podcasts.first.browseId,
+            limit: 5,
+          );
+          expect(podcast.name, isNotEmpty);
+          if (podcast.episodes.isNotEmpty) {
+            final episode = await yt.getEpisode(podcast.episodes.first.videoId);
+            expect(episode.name, isNotEmpty);
+          }
+        }
+
+        final profiles = await yt.searchProfiles('music', limit: 3);
+        if (profiles.isNotEmpty) {
+          final user = await yt.getUser(profiles.first.browseId);
+          expect(user.name, isNotEmpty);
+        }
+      });
+    },
+    skip: runLive
+        ? null
+        : 'Set YTM_LIVE_TESTS=1 to run live YouTube Music smoke tests',
+  );
+
+  group(
+    'Signed-in — Read-only Library & Account',
+    () {
+      late YTMusic yt;
+      late String sampleVideoId;
+
+      setUpAll(() async {
+        yt = YTMusic.withClient();
+        await yt.initialize(cookies: cookies, gl: 'US', hl: 'en');
+        final songs = await yt.searchSongs('daft punk get lucky', limit: 3);
+        expect(songs, isNotEmpty);
+        sampleVideoId = songs.first.videoId;
+      });
+
+      test('getAccountInfo returns signed-in profile', () async {
+        final account = await yt.getAccountInfo();
+        expect(account, isNotNull);
+        expect(account!.name, isNotEmpty);
+      });
+
+      test('getLibraryPage succeeds across standard library feeds', () async {
+        const browseIds = [
+          feMusicLibraryLanding,
+          feMusicLikedPlaylists,
+          feMusicLikedVideos,
+          feMusicLikedAlbums,
+          feMusicLibraryArtists,
+          feMusicLibrarySubscriptions,
+          feMusicLibraryPodcasts,
+          feMusicHistory,
+        ];
+        for (final browseId in browseIds) {
+          final page = await yt.getLibraryPage(browseId: browseId);
+          expect(page.items, isA<List<dynamic>>(), reason: 'Failed: $browseId');
+        }
+      });
+
+      test('getAddToPlaylistTargets returns editable playlist list', () async {
+        final targets = await yt.getAddToPlaylistTargets(sampleVideoId);
+        expect(targets, isA<List<PlaylistAddTarget>>());
+      });
+    },
+    skip: !runLive
+        ? 'Set YTM_LIVE_TESTS=1 to run live YouTube Music smoke tests'
+        : cookies.isEmpty
+        ? 'Set YTM_COOKIES to run signed-in live smoke tests'
+        : null,
+  );
+
+  group(
+    'Signed-in — Playlist CRUD Round-Trip',
+    () {
+      late YTMusic yt;
+
+      setUpAll(() async {
+        yt = YTMusic.withClient();
+        await yt.initialize(cookies: cookies, gl: 'US', hl: 'en');
+      });
+
+      test(
+        'create, add, remove, rename, and delete private playlist',
+        () async {
+          final songs = await yt.searchSongs('daft punk get lucky', limit: 3);
+          expect(songs, isNotEmpty);
+          final videoId = songs.first.videoId;
+          final title =
+              'dart_ytmusic_api smoke ${DateTime.now().millisecondsSinceEpoch}';
+
+          final playlistId = await yt.createPlaylist(
+            title,
+            privacy: PlaylistPrivacy.private,
+            description: 'Temporary smoke test playlist',
+          );
+          expect(playlistId, isNotEmpty);
+
+          try {
+            await yt.addVideosToPlaylist(playlistId, [videoId]);
+            final loaded = await yt.getPlaylist(playlistId, limit: 20);
+            final entry = loaded.tracks.firstWhere((t) => t.videoId == videoId);
+            expect(entry.setVideoId, isNotNull);
+
+            await yt.removeVideoFromPlaylist(
+              playlistId,
+              setVideoId: entry.setVideoId!,
+              videoId: videoId,
+            );
+
+            await yt.renamePlaylist(playlistId, '$title renamed');
+          } finally {
+            await yt.deletePlaylist(playlistId);
+          }
+        },
+      );
+    },
+    skip: !runLive
+        ? 'Set YTM_LIVE_TESTS=1 to run live YouTube Music smoke tests'
+        : cookies.isEmpty
+        ? 'Set YTM_COOKIES to run signed-in live smoke tests'
+        : !runMutations
+        ? 'Set YTM_LIVE_MUTATIONS=1 to allow temporary private playlist CRUD'
+        : null,
+  );
+}

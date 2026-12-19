@@ -28,7 +28,7 @@ Add the following line to your `pubspec.yaml` file under the `dependencies` sect
 
 ```yaml
 dependencies:
-  dart_ytmusic_api: ^1.9.7
+  dart_ytmusic_api: ^1.10.0
 ```
 
 Then, run `flutter pub get` (for Flutter projects) or `dart pub get` (for general Dart projects) to install the package.
@@ -153,6 +153,17 @@ The following methods are available in the `YTMusic` class:
 - **`likeStatus` / `isSubscribed` / `isSaved` / `isEditable`**: `SongFull.likeStatus` (`LikeStatus?`), `ArtistFull.isSubscribed` (`bool?`), `AlbumFull.isSaved` (`bool?`), `PlaylistFull.isSaved` (`bool?`), and `PlaylistFull.isEditable` (`bool`) expose signed-in user library state when returned by YouTube Music.
 - **`LibraryPageResult` / `LibraryFilterChip` / `LibrarySortOption` / `PlaylistAddTarget`**: Returned by `getLibraryPage` and `getAddToPlaylistTargets` for signed-in library browsing and playlist management.
 - **`AccountInfo`**: Returned by `getAccountInfo()` (and `AccountInfo.fromAccountMenu` / `fromMap` / `toMap`) with `name`, `email`, `channelHandle`, and `photoUrl`.
+
+## Testing & Maintenance
+
+Offline fixture-based unit tests run with:
+
+```bash
+dart analyze
+dart test
+```
+
+For local-only live YouTube Music smoke tests, raw Innertube inspection/discovery (`tool/dump_raw.dart`), drift checks, and the full maintenance checklist, see [doc/MAINTENANCE.md](doc/MAINTENANCE.md).
 
 ## Contributing
 

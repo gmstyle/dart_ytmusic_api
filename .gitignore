@@ -38,6 +38,8 @@ doc/api/
 
 # Raw Innertube JSON dumps produced by tool/dump_raw.dart
 tool/output/
+tool/.cookies
+tool/*.cookies
 
 # Ignrore vscode settings.json
 .vscode/settings.json

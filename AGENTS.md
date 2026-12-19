@@ -2,7 +2,7 @@
 
 Unofficial YouTube Music Innertube client. **Pure Dart package** — `example/` is a separate Flutter app; do not add a Flutter dependency to this package. SDK and dependency versions live in `pubspec.yaml`. No codegen (`freezed`, `json_serializable`, `build_runner`).
 
-`lib/` is the source of truth. `.github/copilot-instructions.md` is a longer overview and can lag.
+`lib/` is the source of truth. For maintenance, live smoke testing, and API discovery, see `doc/MAINTENANCE.md`.
 
 ## Verify
 
@@ -11,12 +11,13 @@ Unofficial YouTube Music Innertube client. **Pure Dart package** — `example/` 
 | `dart pub get` | After dependency changes |
 | `dart analyze` | After every `lib/` change (`package:lints/recommended.yaml`) |
 | `dart fix --apply` | Mechanical lint fixes only |
-| `dart test` | Parser and util logic. Coverage is fixture-based, not live API |
+| `dart test` | Parser and util logic. Coverage is fixture-based, not live API (skips `@Tags(['live'])`) |
+| `YTM_LIVE_TESTS=1 dart test -t live` | Local-only opt-in live YouTube Music smoke tests (`test/live_smoke_test.dart`). Add `YTM_COOKIES` for read-only auth checks and `YTM_LIVE_MUTATIONS=1` for private playlist CRUD round-trip |
 | `dart pub publish --dry-run` | Before a publish |
 
 CI publishes on tags `v[0-9]+.[0-9]+.[0-9]+*` (`.github/workflows/publish.yml`).
 
-Capture a live payload with `dart run tool/dump_raw.dart <endpoint> [arg]` (writes `tool/output/`). Use that JSON as a test fixture; do not commit secrets.
+Capture and inspect a live payload with `dart run tool/dump_raw.dart <endpoint> [arg] [--cookies-env VAR | --cookies-file PATH] [--inspect] [--sanitize]` (writes `tool/output/`). Use `config` to inspect live `ytcfg` drift and `raw <endpoint> '<json-body>'` to explore arbitrary Innertube endpoints. Sanitize dumps before committing them as test fixtures; never commit secrets or cookies. See `doc/MAINTENANCE.md` for the full procedure.
 
 ## Where a change goes
 

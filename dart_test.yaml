@@ -1,0 +1,4 @@
+tags:
+  live:
+    # Opt-in live YouTube Music smoke tests (local-only; skipped in default `dart test`).
+    # Run with: YTM_LIVE_TESTS=1 dart test -t live
