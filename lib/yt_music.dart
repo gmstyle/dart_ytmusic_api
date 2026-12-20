@@ -614,6 +614,19 @@ class YTMusic {
         .toList();
   }
 
+  /// Performs a general search and returns the optional hero top result card
+  /// (`musicCardShelfRenderer`) together with the regular result rows.
+  ///
+  /// [limit] caps how many regular [SearchResults.results] are returned; the
+  /// top result card is returned separately in [SearchResults.topResult].
+  Future<SearchResults> searchWithTopResult(
+    String query, {
+    int limit = 20,
+  }) async {
+    final searchData = await constructRequest('search', body: {'query': query});
+    return SearchParser.parseSearchResults(searchData, limit: limit);
+  }
+
   /// Performs a search specifically for songs with the given query and returns a list of song details.
   Future<List<SongDetailed>> searchSongs(String query, {int limit = 20}) async {
     final items = await _searchRaw(query, searchParamsSongs, limit);
@@ -653,6 +666,28 @@ class YTMusic {
     int limit = 20,
   }) async {
     final items = await _searchRaw(query, searchParamsPlaylists, limit);
+    return items.map(PlaylistParser.parseSearchResult).take(limit).toList();
+  }
+
+  /// Performs a search for Community playlists with the given query.
+  Future<List<PlaylistDetailed>> searchCommunityPlaylists(
+    String query, {
+    int limit = 20,
+  }) async {
+    final items = await _searchRaw(
+      query,
+      searchParamsCommunityPlaylists,
+      limit,
+    );
+    return items.map(PlaylistParser.parseSearchResult).take(limit).toList();
+  }
+
+  /// Performs a search for Featured playlists with the given query.
+  Future<List<PlaylistDetailed>> searchFeaturedPlaylists(
+    String query, {
+    int limit = 20,
+  }) async {
+    final items = await _searchRaw(query, searchParamsFeaturedPlaylists, limit);
     return items.map(PlaylistParser.parseSearchResult).take(limit).toList();
   }
 

@@ -53,6 +53,20 @@ class ArtistParser {
     return lower.contains('video') || lower.contains('live performance');
   }
 
+  static bool isVideosOnly(String title) {
+    return isVideos(title) && !isLivePerformances(title);
+  }
+
+  static bool isLivePerformances(String title) {
+    final lower = title.toLowerCase();
+    return lower.contains('live performance') || lower == 'live';
+  }
+
+  static bool isPlaylistsByArtist(String title) {
+    final lower = title.toLowerCase();
+    return lower.contains('playlists by ');
+  }
+
   static bool isFeatured(String title) {
     final lower = title.toLowerCase();
     return lower.contains('featured') || lower.contains('playlist');
@@ -88,7 +102,13 @@ class ArtistParser {
     final albumsCarousel = findCarousel(carousels, isAlbums);
     final singlesCarousel = findCarousel(carousels, isSingles);
     final videosCarousels = findAllCarousels(carousels, isVideos);
+    final videosOnlyCarousel = findCarousel(carousels, isVideosOnly);
+    final liveCarousel = findCarousel(carousels, isLivePerformances);
     final featuredCarousels = findAllCarousels(carousels, isFeatured);
+    final playlistsByArtistCarousel = findCarousel(
+      carousels,
+      isPlaylistsByArtist,
+    );
     final similarCarousel = findCarousel(carousels, isSimilar);
 
     final allVideoContents = <dynamic>[];
@@ -139,7 +159,15 @@ class ArtistParser {
       topVideos: allVideoContents
           .map((item) => VideoParser.parseArtistTopVideo(item, artistBasic))
           .toList(),
+      livePerformances: parseCarouselContents(liveCarousel)
+          .map((item) => VideoParser.parseArtistTopVideo(item, artistBasic))
+          .toList(),
       featuredOn: allFeaturedContents
+          .map(
+            (item) => PlaylistParser.parseArtistFeaturedOn(item, artistBasic),
+          )
+          .toList(),
+      playlistsByArtist: parseCarouselContents(playlistsByArtistCarousel)
           .map(
             (item) => PlaylistParser.parseArtistFeaturedOn(item, artistBasic),
           )
@@ -147,6 +175,11 @@ class ArtistParser {
       similarArtists: parseCarouselContents(
         similarCarousel,
       ).map((item) => parseSimilarArtists(item)).toList(),
+      albumsMore: parseCarouselMore(albumsCarousel),
+      singlesMore: parseCarouselMore(singlesCarousel),
+      videosMore: parseCarouselMore(videosOnlyCarousel),
+      livePerformancesMore: parseCarouselMore(liveCarousel),
+      playlistsByArtistMore: parseCarouselMore(playlistsByArtistCarousel),
       subscriberCount: traverseString(data, [
         "header",
         "subscriptionButton",
@@ -187,6 +220,46 @@ class ArtistParser {
     if (carousel is! Map) return [];
     final contents = carousel['contents'];
     return contents is List ? contents : [];
+  }
+
+  /// Parses the header "More" button (or the header title link) of a carousel
+  /// into a browse target.
+  static ArtistBrowseMore? parseCarouselMore(dynamic carousel) {
+    if (carousel is! Map) return null;
+    final header = carousel['header'];
+    final basicHeader = header is Map
+        ? header['musicCarouselShelfBasicHeaderRenderer']
+        : null;
+    if (basicHeader is! Map) return null;
+
+    dynamic endpoint = basicHeader['moreContentButton'];
+    if (endpoint == null) {
+      final title = basicHeader['title'];
+      if (title is Map && title['runs'] is List) {
+        for (final run in title['runs'] as List) {
+          if (run is Map && run['navigationEndpoint'] is Map) {
+            endpoint = run['navigationEndpoint'];
+            break;
+          }
+        }
+      }
+    }
+    if (endpoint == null) return null;
+
+    final browseId = traverseString(endpoint, ['browseEndpoint', 'browseId']);
+    if (browseId == null || browseId.isEmpty) return null;
+
+    return ArtistBrowseMore(
+      title: carouselTitle(carousel) ?? '',
+      browseId: browseId,
+      params: traverseString(endpoint, ['browseEndpoint', 'params']),
+      pageType: traverseString(endpoint, [
+        'browseEndpoint',
+        'browseEndpointContextSupportedConfigs',
+        'browseEndpointContextMusicConfig',
+        'pageType',
+      ]),
+    );
   }
 
   static String? _extractTotalViews(dynamic data) {

@@ -600,9 +600,34 @@ class ArtistFull implements SearchResult {
   final List<SongDetailed> topSongs;
   final List<AlbumDetailed> topAlbums;
   final List<AlbumDetailed> topSingles;
+
+  /// Video carousel entries, including [livePerformances] for compatibility.
   final List<VideoDetailed> topVideos;
+
+  /// Dedicated `Live performances` carousel, separate from [topVideos].
+  final List<VideoDetailed> livePerformances;
+
+  /// Playlist carousel entries, including [playlistsByArtist] for compatibility.
   final List<PlaylistDetailed> featuredOn;
+
+  /// Dedicated `Playlists by <Artist>` carousel, separate from [featuredOn].
+  final List<PlaylistDetailed> playlistsByArtist;
   final List<ArtistDetailed> similarArtists;
+
+  /// Browse target of the `Albums` carousel "More" button.
+  final ArtistBrowseMore? albumsMore;
+
+  /// Browse target of the `Singles & EPs` carousel "More" button.
+  final ArtistBrowseMore? singlesMore;
+
+  /// Browse target of the `Videos` carousel "More" button.
+  final ArtistBrowseMore? videosMore;
+
+  /// Browse target of the `Live performances` carousel "More" button.
+  final ArtistBrowseMore? livePerformancesMore;
+
+  /// Browse target of the `Playlists by <Artist>` carousel "More" button.
+  final ArtistBrowseMore? playlistsByArtistMore;
   final String? subscriberCount;
   final String? monthlyListeners;
   final String? totalViews;
@@ -627,8 +652,15 @@ class ArtistFull implements SearchResult {
     required this.topAlbums,
     required this.topSingles,
     required this.topVideos,
+    this.livePerformances = const [],
     required this.featuredOn,
+    this.playlistsByArtist = const [],
     required this.similarArtists,
+    this.albumsMore,
+    this.singlesMore,
+    this.videosMore,
+    this.livePerformancesMore,
+    this.playlistsByArtistMore,
     this.subscriberCount,
     this.monthlyListeners,
     this.totalViews,
@@ -658,12 +690,37 @@ class ArtistFull implements SearchResult {
       topVideos = (map['topVideos'] as List)
           .map((item) => VideoDetailed.fromMap(item))
           .toList(),
+      livePerformances = map['livePerformances'] != null
+          ? (map['livePerformances'] as List)
+                .map((item) => VideoDetailed.fromMap(item))
+                .toList()
+          : [],
       featuredOn = (map['featuredOn'] as List)
           .map((item) => PlaylistDetailed.fromMap(item))
           .toList(),
+      playlistsByArtist = map['playlistsByArtist'] != null
+          ? (map['playlistsByArtist'] as List)
+                .map((item) => PlaylistDetailed.fromMap(item))
+                .toList()
+          : [],
       similarArtists = (map['similarArtists'] as List)
           .map((item) => ArtistDetailed.fromMap(item))
           .toList(),
+      albumsMore = map['albumsMore'] != null
+          ? ArtistBrowseMore.fromMap(map['albumsMore'])
+          : null,
+      singlesMore = map['singlesMore'] != null
+          ? ArtistBrowseMore.fromMap(map['singlesMore'])
+          : null,
+      videosMore = map['videosMore'] != null
+          ? ArtistBrowseMore.fromMap(map['videosMore'])
+          : null,
+      livePerformancesMore = map['livePerformancesMore'] != null
+          ? ArtistBrowseMore.fromMap(map['livePerformancesMore'])
+          : null,
+      playlistsByArtistMore = map['playlistsByArtistMore'] != null
+          ? ArtistBrowseMore.fromMap(map['playlistsByArtistMore'])
+          : null,
       subscriberCount = map['subscriberCount'] as String?,
       monthlyListeners = map['monthlyListeners'] as String?,
       totalViews = map['totalViews'] as String?,
@@ -672,6 +729,37 @@ class ArtistFull implements SearchResult {
       radioId = map['radioId'] as String?,
       shuffleId = map['shuffleId'] as String?,
       isSubscribed = map['isSubscribed'] as bool?;
+}
+
+/// Browse target of an artist carousel "More" button.
+class ArtistBrowseMore {
+  final String title;
+  final String browseId;
+  final String? params;
+  final String? pageType;
+
+  const ArtistBrowseMore({
+    required this.title,
+    required this.browseId,
+    this.params,
+    this.pageType,
+  });
+
+  factory ArtistBrowseMore.fromMap(Map<String, dynamic> map) {
+    return ArtistBrowseMore(
+      title: map['title'] as String? ?? '',
+      browseId: map['browseId'] as String? ?? '',
+      params: map['params'] as String?,
+      pageType: map['pageType'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toMap() => {
+    'title': title,
+    'browseId': browseId,
+    if (params != null) 'params': params,
+    if (pageType != null) 'pageType': pageType,
+  };
 }
 
 class AlbumFull with HasArtists {
@@ -695,6 +783,15 @@ class AlbumFull with HasArtists {
   /// Whether this album is saved in the signed-in viewer's library, or `null` when unknown.
   final bool? isSaved;
 
+  /// Raw header `secondSubtitle` text (e.g. `19 songs • 1 hour, 17 minutes`).
+  final String? secondSubtitle;
+
+  /// Track count from the album header `secondSubtitle`.
+  final int? trackCount;
+
+  /// Total album duration in seconds from the album header `secondSubtitle`.
+  final int? durationSeconds;
+
   AlbumFull({
     required this.type,
     required this.albumId,
@@ -709,6 +806,9 @@ class AlbumFull with HasArtists {
     this.isExplicit = false,
     this.description,
     this.isSaved,
+    this.secondSubtitle,
+    this.trackCount,
+    this.durationSeconds,
   }) : artists = coalesceArtists(artists: artists, artist: artist);
 
   AlbumFull.fromMap(Map<String, dynamic> map)
@@ -731,7 +831,10 @@ class AlbumFull with HasArtists {
           : [],
       isExplicit = map['isExplicit'] as bool? ?? false,
       description = map['description'] as String?,
-      isSaved = map['isSaved'] as bool?;
+      isSaved = map['isSaved'] as bool?,
+      secondSubtitle = map['secondSubtitle'] as String?,
+      trackCount = map['trackCount'] as int?,
+      durationSeconds = map['durationSeconds'] as int?;
 }
 
 class PlaylistFull with HasArtists {
@@ -1649,4 +1752,32 @@ class SearchSuggestionsResult {
   });
 
   bool get hasItems => items.isNotEmpty;
+}
+
+/// Hero top result card (`musicCardShelfRenderer`) from a general search.
+class SearchTopResult {
+  /// Primary catalog entity shown in the card (artist, album, playlist, song…).
+  final SearchResult result;
+
+  /// Raw card subtitle, e.g. `Artist • 75.3M monthly audience`.
+  final String? subtitle;
+
+  /// Child rows shown inside the card (e.g. an artist's top songs).
+  final List<SearchResult> items;
+
+  const SearchTopResult({
+    required this.result,
+    this.subtitle,
+    this.items = const [],
+  });
+}
+
+/// General search results with an optional hero top result and regular rows.
+class SearchResults {
+  final SearchTopResult? topResult;
+  final List<SearchResult> results;
+
+  const SearchResults({this.topResult, this.results = const []});
+
+  bool get hasTopResult => topResult != null;
 }

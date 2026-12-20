@@ -71,11 +71,14 @@ The following methods are available in the `YTMusic` class:
 - `getSearchSuggestions(query: String)`: Retrieves search suggestions for a given query.
 - `getRichSearchSuggestions(query: String)`: Retrieves both text query suggestions and rich catalog items (artists, songs, videos, albums, playlists) in a `SearchSuggestionsResult`.
 - `search(query: String, {limit})`: Performs a general search for music with the given query.
+- `searchWithTopResult(query: String, {limit})`: General search returning the optional hero top result card (`musicCardShelfRenderer`) and regular rows as `SearchResults`.
 - `searchSongs(query: String, {limit})`: Performs a search specifically for songs.
 - `searchVideos(query: String, {limit})`: Performs a search specifically for videos.
 - `searchArtists(query: String, {limit})`: Performs a search specifically for artists.
 - `searchAlbums(query: String, {limit})`: Performs a search specifically for albums.
 - `searchPlaylists(query: String, {limit})`: Performs a search specifically for playlists.
+- `searchCommunityPlaylists(query: String, {limit})`: Performs a search filtered to Community playlists.
+- `searchFeaturedPlaylists(query: String, {limit})`: Performs a search filtered to Featured playlists.
 - `searchPodcasts(query: String, {limit})`: Performs a search specifically for podcasts.
 - `searchEpisodes(query: String, {limit})`: Performs a search specifically for podcast episodes.
 - `searchProfiles(query: String, {limit})`: Performs a search specifically for user profiles.
@@ -157,6 +160,9 @@ The following methods are available in the `YTMusic` class:
 - **`LibraryPageResult` / `LibraryFilterChip` / `LibrarySortOption` / `PlaylistAddTarget`**: Returned by `getLibraryPage` and `getAddToPlaylistTargets` for signed-in library browsing and playlist management.
 - **`AccountInfo`**: Returned by `getAccountInfo()` (and `AccountInfo.fromAccountMenu` / `fromMap` / `toMap`) with `name`, `email`, `channelHandle`, and `photoUrl`.
 - **`SongCredits` / `SongCreditSection`**: Returned by `getSongCredits(videoId)` with `videoId`, `title`, `dialogTitle`, `artists`, `thumbnails`, `year`, `musicVideoType`, `description`, `sections`, and `hasCredits`. Section titles are localized by YouTube Music according to the session `hl`.
+- **`SearchResults` / `SearchTopResult`**: Returned by `searchWithTopResult(query)` with the optional hero `topResult` (`result`, raw `subtitle`, and child `items`) and the regular `results` list. `SearchParser.parseSearchResults` parses raw search responses offline.
+- **`ArtistFull` sections**: In addition to the merged legacy lists (`topVideos`, `featuredOn`), artist pages expose dedicated `livePerformances` and `playlistsByArtist` lists. Carousel "More" targets are available as `ArtistBrowseMore` on `albumsMore`, `singlesMore`, `videosMore`, `livePerformancesMore`, and `playlistsByArtistMore` (`title`, `browseId`, `params`, `pageType`, including `MUSIC_PAGE_TYPE_ARTIST_DISCOGRAPHY`).
+- **`AlbumFull.secondSubtitle` / `trackCount` / `durationSeconds`**: Parsed from the album header `secondSubtitle` (for example `19 songs • 1 hour, 17 minutes`), with `durationSeconds` normalized from the human-readable duration.
 - **`SearchSuggestionsResult`**: Returned by `getRichSearchSuggestions(query)` with text `queries` (`List<String>`), rich catalog `items` (`List<SearchResult>`), and `hasItems`.
 - **`WatchQueueChip` / `WatchPlaylistResult.chips`**: Radio/queue tuner chips (`All`, `Popular`, `Discover`, `Deep cuts`, …) extracted from `musicQueueRenderer.subHeaderChipCloud`. Pass `playlistId` and `params` to `getWatchPlaylist` to tune the queue.
 

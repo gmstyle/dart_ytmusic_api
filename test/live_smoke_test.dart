@@ -99,6 +99,60 @@ void main() {
 
         final profiles = await yt.searchProfiles('music', limit: 5);
         expect(profiles, isA<List<ProfileDetailed>>());
+
+        final topAlbumResult = await yt.searchWithTopResult(
+          'random access memories daft punk',
+          limit: 3,
+        );
+        expect(topAlbumResult.hasTopResult, isTrue);
+        expect(topAlbumResult.topResult!.result, isA<AlbumDetailed>());
+        final topAlbum = topAlbumResult.topResult!.result as AlbumDetailed;
+        expect(topAlbum.albumId, startsWith('MPREb_'));
+        expect(topAlbum.playlistId, isNotEmpty);
+
+        final topExplicitResult = await yt.searchWithTopResult(
+          'eminem kill you',
+          limit: 1,
+        );
+        expect(topExplicitResult.topResult?.result, isA<SongDetailed>());
+        expect(
+          (topExplicitResult.topResult!.result as SongDetailed).isExplicit,
+          isTrue,
+        );
+
+        final topVideoResult = await yt.searchWithTopResult(
+          'daft punk get lucky',
+          limit: 1,
+        );
+        expect(topVideoResult.topResult?.result, isA<VideoDetailed>());
+        final topVideo = topVideoResult.topResult!.result as VideoDetailed;
+        expect(topVideo.viewCount, isNotNull);
+        expect(topVideo.viewCount, isNot('Daft Punk'));
+        expect(topVideo.viewCount, contains('view'));
+
+        final community = await yt.searchCommunityPlaylists(
+          'daft punk',
+          limit: 3,
+        );
+        expect(community, isNotEmpty);
+        expect(community.first.playlistId, isNotEmpty);
+        expect(community.first.artists, isNotEmpty);
+        expect(
+          community.first.artists.first.name,
+          isNot(matches(RegExp(r'^\d'))),
+        );
+
+        final featured = await yt.searchFeaturedPlaylists(
+          'daft punk',
+          limit: 3,
+        );
+        expect(featured, isNotEmpty);
+        expect(featured.first.playlistId, isNotEmpty);
+        expect(featured.first.artists, isNotEmpty);
+        expect(
+          featured.first.artists.first.name,
+          isNot(matches(RegExp(r'^\d'))),
+        );
       });
 
       test('song, video, lyrics, timed lyrics, watch, and related', () async {
@@ -156,6 +210,16 @@ void main() {
         final artist = await yt.getArtist(artistId);
         expect(artist.artistId, equals(artistId));
         expect(artist.name, isNotEmpty);
+        expect(artist.livePerformances, isA<List<VideoDetailed>>());
+        expect(artist.playlistsByArtist, isA<List<PlaylistDetailed>>());
+
+        final mariah = await yt.getArtist('UCKRnq8aBOCanYlffje7HyvA');
+        expect(mariah.livePerformances, isNotEmpty);
+        expect(mariah.playlistsByArtist, isNotEmpty);
+        expect(
+          mariah.albumsMore?.pageType,
+          'MUSIC_PAGE_TYPE_ARTIST_DISCOGRAPHY',
+        );
 
         expect(await yt.getArtistSongs(artistId), isA<List<SongDetailed>>());
         expect(await yt.getArtistAlbums(artistId), isA<List<AlbumDetailed>>());
@@ -169,6 +233,17 @@ void main() {
         expect(albums, isNotEmpty);
         final album = await yt.getAlbum(albums.first.albumId);
         expect(album.songs, isNotEmpty);
+        expect(album.secondSubtitle, isNotNull);
+        expect(album.trackCount, greaterThan(0));
+        expect(album.durationSeconds, greaterThan(0));
+
+        final ytIt = YTMusic.withClient();
+        await ytIt.initialize(gl: 'IT', hl: 'it');
+        final albumIt = await ytIt.getAlbum(albums.first.albumId);
+        expect(albumIt.secondSubtitle, isNotNull);
+        if (albumIt.secondSubtitle!.contains('ora')) {
+          expect(albumIt.durationSeconds, greaterThanOrEqualTo(3600));
+        }
 
         final playlistId = album.playlistId;
         if (playlistId.isNotEmpty) {

@@ -35,6 +35,7 @@ const Set<String> knownPageTypes = {
   'MUSIC_PAGE_TYPE_TRACK_RELATED',
   'MUSIC_PAGE_TYPE_TRACK_CREDITS',
   'MUSIC_PAGE_TYPE_LIBRARY_CONTENT_LANDING_PAGE',
+  'MUSIC_PAGE_TYPE_ARTIST_DISCOGRAPHY',
 };
 
 /// Known `MUSIC_VIDEO_TYPE_*` values currently handled by the library.

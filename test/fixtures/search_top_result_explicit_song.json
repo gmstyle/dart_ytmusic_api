@@ -1,0 +1,1897 @@
+{
+  "contents": [
+    {
+      "musicCardShelfRenderer": {
+        "thumbnail": {
+          "musicThumbnailRenderer": {
+            "thumbnail": {
+              "thumbnails": [
+                {
+                  "url": "https://yt3.googleusercontent.com/O-SeXg61tYo15uWSBzWPVoUlBx2mQAioidlHq3y-AurmaQZI2Vso7BJoGeDNAm2g6HquAq1z4g-1EBI=w60-h60-l90-rj",
+                  "width": 60,
+                  "height": 60
+                },
+                {
+                  "url": "https://yt3.googleusercontent.com/O-SeXg61tYo15uWSBzWPVoUlBx2mQAioidlHq3y-AurmaQZI2Vso7BJoGeDNAm2g6HquAq1z4g-1EBI=w120-h120-l90-rj",
+                  "width": 120,
+                  "height": 120
+                }
+              ]
+            },
+            "thumbnailCrop": "MUSIC_THUMBNAIL_CROP_UNSPECIFIED",
+            "thumbnailScale": "MUSIC_THUMBNAIL_SCALE_ASPECT_FIT"
+          }
+        },
+        "title": {
+          "runs": [
+            {
+              "text": "Kill You",
+              "navigationEndpoint": {
+                "watchEndpoint": {
+                  "videoId": "D1I1x2pYMK0",
+                  "watchEndpointMusicSupportedConfigs": {
+                    "watchEndpointMusicConfig": {
+                      "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "subtitle": {
+          "runs": [
+            {
+              "text": "Song"
+            },
+            {
+              "text": " • "
+            },
+            {
+              "text": "Eminem",
+              "navigationEndpoint": {
+                "browseEndpoint": {
+                  "browseId": "UCedvOgsKFzcK3hA5taf3KoQ",
+                  "browseEndpointContextSupportedConfigs": {
+                    "browseEndpointContextMusicConfig": {
+                      "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "text": " • "
+            },
+            {
+              "text": "4:25"
+            }
+          ],
+          "accessibility": {
+            "accessibilityData": {
+              "label": "Song • Eminem • 4 minutes, 25 seconds"
+            }
+          }
+        },
+        "contents": [
+          {
+            "messageRenderer": {
+              "text": {
+                "runs": [
+                  {
+                    "text": "More from YouTube"
+                  }
+                ]
+              },
+              "style": {
+                "value": "RENDER_STYLE_SIMPLE_HEADER"
+              }
+            }
+          },
+          {
+            "musicResponsiveListItemRenderer": {
+              "thumbnail": {
+                "musicThumbnailRenderer": {
+                  "thumbnail": {
+                    "thumbnails": [
+                      {
+                        "url": "https://i.ytimg.com/vi/4mBVUuyntlU/hqdefault.jpg?sqp=-oaymwEWCJADEOEBIAQqCggAEOADGC0guwJIWg&rs=AMzJL3kNqzTjIWhmz2V-RL8gbaOPRPY2xA",
+                        "width": 400,
+                        "height": 225
+                      }
+                    ]
+                  },
+                  "thumbnailCrop": "MUSIC_THUMBNAIL_CROP_UNSPECIFIED",
+                  "thumbnailScale": "MUSIC_THUMBNAIL_SCALE_ASPECT_FIT"
+                }
+              },
+              "overlay": {
+                "musicItemThumbnailOverlayRenderer": {
+                  "background": {
+                    "verticalGradient": {
+                      "gradientLayerColors": [
+                        "3422552064",
+                        "3422552064"
+                      ]
+                    }
+                  },
+                  "content": {
+                    "musicPlayButtonRenderer": {
+                      "playNavigationEndpoint": {
+                        "watchEndpoint": {
+                          "videoId": "4mBVUuyntlU",
+                          "watchEndpointMusicSupportedConfigs": {
+                            "watchEndpointMusicConfig": {
+                              "musicVideoType": "MUSIC_VIDEO_TYPE_UGC"
+                            }
+                          }
+                        }
+                      },
+                      "playIcon": {
+                        "iconType": "PLAY_ARROW"
+                      },
+                      "pauseIcon": {
+                        "iconType": "PAUSE"
+                      },
+                      "iconColor": 4294967295,
+                      "backgroundColor": 0,
+                      "activeBackgroundColor": 0,
+                      "loadingIndicatorColor": 14745645,
+                      "playingIcon": {
+                        "iconType": "VOLUME_UP"
+                      },
+                      "iconLoadingColor": 0,
+                      "activeScaleFactor": 1,
+                      "buttonSize": "MUSIC_PLAY_BUTTON_SIZE_SMALL",
+                      "rippleTarget": "MUSIC_PLAY_BUTTON_RIPPLE_TARGET_SELF",
+                      "accessibilityPlayData": {
+                        "accessibilityData": {
+                          "label": "Play Eminem - Kill You (Live at Abu Dhabi, Du Arena, 25.10.2019) - ePro Team: Support for Eminem & Shady Records"
+                        }
+                      },
+                      "accessibilityPauseData": {
+                        "accessibilityData": {
+                          "label": "Pause Eminem - Kill You (Live at Abu Dhabi, Du Arena, 25.10.2019) - ePro Team: Support for Eminem & Shady Records"
+                        }
+                      }
+                    }
+                  },
+                  "contentPosition": "MUSIC_ITEM_THUMBNAIL_OVERLAY_CONTENT_POSITION_CENTERED",
+                  "displayStyle": "MUSIC_ITEM_THUMBNAIL_OVERLAY_DISPLAY_STYLE_PERSISTENT"
+                }
+              },
+              "flexColumns": [
+                {
+                  "musicResponsiveListItemFlexColumnRenderer": {
+                    "text": {
+                      "runs": [
+                        {
+                          "text": "Eminem - Kill You (Live at Abu Dhabi, Du Arena, 25.10.2019)",
+                          "navigationEndpoint": {
+                            "watchEndpoint": {
+                              "videoId": "4mBVUuyntlU",
+                              "watchEndpointMusicSupportedConfigs": {
+                                "watchEndpointMusicConfig": {
+                                  "musicVideoType": "MUSIC_VIDEO_TYPE_UGC"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+                  }
+                },
+                {
+                  "musicResponsiveListItemFlexColumnRenderer": {
+                    "text": {
+                      "runs": [
+                        {
+                          "text": "ePro Team: Support for Eminem & Shady Records",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {
+                              "browseId": "UCgtzWHed-EnW73G_WpbpSgg",
+                              "browseEndpointContextSupportedConfigs": {
+                                "browseEndpointContextMusicConfig": {
+                                  "pageType": "MUSIC_PAGE_TYPE_USER_CHANNEL"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "text": " • "
+                        },
+                        {
+                          "text": "293K views"
+                        },
+                        {
+                          "text": " • "
+                        },
+                        {
+                          "text": "2:02"
+                        }
+                      ],
+                      "accessibility": {
+                        "accessibilityData": {
+                          "label": "ePro Team: Support for Eminem & Shady Records • 293 thousand views • 2 minutes, 2 seconds"
+                        }
+                      }
+                    },
+                    "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+                  }
+                }
+              ],
+              "menu": {
+                "menuRenderer": {
+                  "items": [
+                    {
+                      "menuNavigationItemRenderer": {
+                        "text": {
+                          "runs": [
+                            {
+                              "text": "Start mix"
+                            }
+                          ]
+                        },
+                        "icon": {
+                          "iconType": "MIX"
+                        },
+                        "navigationEndpoint": {
+                          "watchEndpoint": {
+                            "videoId": "4mBVUuyntlU",
+                            "playlistId": "RDAMVM4mBVUuyntlU",
+                            "params": "wAEB",
+                            "watchEndpointMusicSupportedConfigs": {
+                              "watchEndpointMusicConfig": {
+                                "musicVideoType": "MUSIC_VIDEO_TYPE_UGC"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "menuServiceItemRenderer": {
+                        "text": {
+                          "runs": [
+                            {
+                              "text": "Play next"
+                            }
+                          ]
+                        },
+                        "icon": {
+                          "iconType": "QUEUE_PLAY_NEXT"
+                        },
+                        "serviceEndpoint": {
+                          "queueAddEndpoint": {
+                            "queueTarget": {
+                              "videoId": "4mBVUuyntlU",
+                              "onEmptyQueue": {
+                                "watchEndpoint": {
+                                  "videoId": "4mBVUuyntlU"
+                                }
+                              }
+                            },
+                            "queueInsertPosition": "INSERT_AFTER_CURRENT_VIDEO",
+                            "commands": [
+                              {
+                                "addToToastAction": {
+                                  "item": {
+                                    "notificationTextRenderer": {
+                                      "successResponseText": {
+                                        "runs": [
+                                          {
+                                            "text": "Song will play next"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "menuServiceItemRenderer": {
+                        "text": {
+                          "runs": [
+                            {
+                              "text": "Add to queue"
+                            }
+                          ]
+                        },
+                        "icon": {
+                          "iconType": "ADD_TO_REMOTE_QUEUE"
+                        },
+                        "serviceEndpoint": {
+                          "queueAddEndpoint": {
+                            "queueTarget": {
+                              "videoId": "4mBVUuyntlU",
+                              "onEmptyQueue": {
+                                "watchEndpoint": {
+                                  "videoId": "4mBVUuyntlU",
+                                  "playerParams": "0gcJCV0LYeQlTpbE"
+                                }
+                              }
+                            },
+                            "queueInsertPosition": "INSERT_AT_END",
+                            "commands": [
+                              {
+                                "addToToastAction": {
+                                  "item": {
+                                    "notificationTextRenderer": {
+                                      "successResponseText": {
+                                        "runs": [
+                                          {
+                                            "text": "Song added to queue"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "toggleMenuServiceItemRenderer": {
+                        "defaultText": {
+                          "runs": [
+                            {
+                              "text": "Add to liked songs"
+                            }
+                          ]
+                        },
+                        "defaultIcon": {
+                          "iconType": "FAVORITE"
+                        },
+                        "defaultServiceEndpoint": {
+                          "modalEndpoint": {
+                            "modal": {
+                              "modalWithTitleAndButtonRenderer": {
+                                "title": {
+                                  "runs": [
+                                    {
+                                      "text": "Like this song"
+                                    }
+                                  ]
+                                },
+                                "content": {
+                                  "runs": [
+                                    {
+                                      "text": "Improve recommendations and save music after signing in"
+                                    }
+                                  ]
+                                },
+                                "button": {
+                                  "buttonRenderer": {
+                                    "style": "STYLE_BLUE_TEXT",
+                                    "isDisabled": false,
+                                    "text": {
+                                      "runs": [
+                                        {
+                                          "text": "Sign in"
+                                        }
+                                      ]
+                                    },
+                                    "navigationEndpoint": {
+                                      "signInEndpoint": {
+                                        "hack": true
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "toggledText": {
+                          "runs": [
+                            {
+                              "text": "Remove from liked songs"
+                            }
+                          ]
+                        },
+                        "toggledIcon": {
+                          "iconType": "UNFAVORITE"
+                        }
+                      }
+                    },
+                    {
+                      "menuServiceItemDownloadRenderer": {
+                        "serviceEndpoint": {
+                          "offlineVideoEndpoint": {
+                            "videoId": "4mBVUuyntlU",
+                            "onAddCommand": {
+                              "getDownloadActionCommand": {
+                                "videoId": "4mBVUuyntlU",
+                                "params": "CAI%3D"
+                              }
+                            }
+                          }
+                        },
+                        "badgeIcon": {
+                          "iconType": "PREMIUM_STANDALONE_CAIRO"
+                        }
+                      }
+                    },
+                    {
+                      "menuNavigationItemRenderer": {
+                        "text": {
+                          "runs": [
+                            {
+                              "text": "Save to playlist"
+                            }
+                          ]
+                        },
+                        "icon": {
+                          "iconType": "ADD_TO_PLAYLIST"
+                        },
+                        "navigationEndpoint": {
+                          "modalEndpoint": {
+                            "modal": {
+                              "modalWithTitleAndButtonRenderer": {
+                                "title": {
+                                  "runs": [
+                                    {
+                                      "text": "Save this for later"
+                                    }
+                                  ]
+                                },
+                                "content": {
+                                  "runs": [
+                                    {
+                                      "text": "Make playlists and share them after signing in"
+                                    }
+                                  ]
+                                },
+                                "button": {
+                                  "buttonRenderer": {
+                                    "style": "STYLE_BLUE_TEXT",
+                                    "isDisabled": false,
+                                    "text": {
+                                      "runs": [
+                                        {
+                                          "text": "Sign in"
+                                        }
+                                      ]
+                                    },
+                                    "navigationEndpoint": {
+                                      "signInEndpoint": {
+                                        "hack": true
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "menuNavigationItemRenderer": {
+                        "text": {
+                          "runs": [
+                            {
+                              "text": "Share"
+                            }
+                          ]
+                        },
+                        "icon": {
+                          "iconType": "SHARE"
+                        },
+                        "navigationEndpoint": {
+                          "shareEntityEndpoint": {
+                            "sharePanelType": "SHARE_PANEL_TYPE_UNIFIED_SHARE_PANEL"
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "accessibility": {
+                    "accessibilityData": {
+                      "label": "Action menu"
+                    }
+                  }
+                }
+              },
+              "playlistItemData": {
+                "videoId": "4mBVUuyntlU"
+              },
+              "flexColumnDisplayStyle": "MUSIC_RESPONSIVE_LIST_ITEM_FLEX_COLUMN_DISPLAY_STYLE_TWO_LINE_STACK",
+              "itemHeight": "MUSIC_RESPONSIVE_LIST_ITEM_HEIGHT_TALL"
+            }
+          },
+          {
+            "musicResponsiveListItemRenderer": {
+              "thumbnail": {
+                "musicThumbnailRenderer": {
+                  "thumbnail": {
+                    "thumbnails": [
+                      {
+                        "url": "https://i.ytimg.com/vi/l4VlMZdsoMk/hqdefault.jpg?sqp=-oaymwEWCJADEOEBIAQqCggAEOADGC0guwJIWg&rs=AMzJL3lk-tjmxUS4ZaqnWH8dM4r-QPhhsQ",
+                        "width": 400,
+                        "height": 225
+                      }
+                    ]
+                  },
+                  "thumbnailCrop": "MUSIC_THUMBNAIL_CROP_UNSPECIFIED",
+                  "thumbnailScale": "MUSIC_THUMBNAIL_SCALE_ASPECT_FIT"
+                }
+              },
+              "overlay": {
+                "musicItemThumbnailOverlayRenderer": {
+                  "background": {
+                    "verticalGradient": {
+                      "gradientLayerColors": [
+                        "3422552064",
+                        "3422552064"
+                      ]
+                    }
+                  },
+                  "content": {
+                    "musicPlayButtonRenderer": {
+                      "playNavigationEndpoint": {
+                        "watchEndpoint": {
+                          "videoId": "l4VlMZdsoMk",
+                          "watchEndpointMusicSupportedConfigs": {
+                            "watchEndpointMusicConfig": {
+                              "musicVideoType": "MUSIC_VIDEO_TYPE_UGC"
+                            }
+                          }
+                        }
+                      },
+                      "playIcon": {
+                        "iconType": "PLAY_ARROW"
+                      },
+                      "pauseIcon": {
+                        "iconType": "PAUSE"
+                      },
+                      "iconColor": 4294967295,
+                      "backgroundColor": 0,
+                      "activeBackgroundColor": 0,
+                      "loadingIndicatorColor": 14745645,
+                      "playingIcon": {
+                        "iconType": "VOLUME_UP"
+                      },
+                      "iconLoadingColor": 0,
+                      "activeScaleFactor": 1,
+                      "buttonSize": "MUSIC_PLAY_BUTTON_SIZE_SMALL",
+                      "rippleTarget": "MUSIC_PLAY_BUTTON_RIPPLE_TARGET_SELF",
+                      "accessibilityPlayData": {
+                        "accessibilityData": {
+                          "label": "Play Eminem - Kill You *LIVE* - KostkaCukru0928"
+                        }
+                      },
+                      "accessibilityPauseData": {
+                        "accessibilityData": {
+                          "label": "Pause Eminem - Kill You *LIVE* - KostkaCukru0928"
+                        }
+                      }
+                    }
+                  },
+                  "contentPosition": "MUSIC_ITEM_THUMBNAIL_OVERLAY_CONTENT_POSITION_CENTERED",
+                  "displayStyle": "MUSIC_ITEM_THUMBNAIL_OVERLAY_DISPLAY_STYLE_PERSISTENT"
+                }
+              },
+              "flexColumns": [
+                {
+                  "musicResponsiveListItemFlexColumnRenderer": {
+                    "text": {
+                      "runs": [
+                        {
+                          "text": "Eminem - Kill You *LIVE*",
+                          "navigationEndpoint": {
+                            "watchEndpoint": {
+                              "videoId": "l4VlMZdsoMk",
+                              "watchEndpointMusicSupportedConfigs": {
+                                "watchEndpointMusicConfig": {
+                                  "musicVideoType": "MUSIC_VIDEO_TYPE_UGC"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+                  }
+                },
+                {
+                  "musicResponsiveListItemFlexColumnRenderer": {
+                    "text": {
+                      "runs": [
+                        {
+                          "text": "KostkaCukru0928",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {
+                              "browseId": "UCd6OVpZk33A0F-y4WfCUwRQ",
+                              "browseEndpointContextSupportedConfigs": {
+                                "browseEndpointContextMusicConfig": {
+                                  "pageType": "MUSIC_PAGE_TYPE_USER_CHANNEL"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "text": " • "
+                        },
+                        {
+                          "text": "1M views"
+                        },
+                        {
+                          "text": " • "
+                        },
+                        {
+                          "text": "2:01"
+                        }
+                      ],
+                      "accessibility": {
+                        "accessibilityData": {
+                          "label": "KostkaCukru0928 • 1 million views • 2 minutes, 1 second"
+                        }
+                      }
+                    },
+                    "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+                  }
+                }
+              ],
+              "menu": {
+                "menuRenderer": {
+                  "items": [
+                    {
+                      "menuNavigationItemRenderer": {
+                        "text": {
+                          "runs": [
+                            {
+                              "text": "Start mix"
+                            }
+                          ]
+                        },
+                        "icon": {
+                          "iconType": "MIX"
+                        },
+                        "navigationEndpoint": {
+                          "watchEndpoint": {
+                            "videoId": "l4VlMZdsoMk",
+                            "playlistId": "RDAMVMl4VlMZdsoMk",
+                            "params": "wAEB",
+                            "watchEndpointMusicSupportedConfigs": {
+                              "watchEndpointMusicConfig": {
+                                "musicVideoType": "MUSIC_VIDEO_TYPE_UGC"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "menuServiceItemRenderer": {
+                        "text": {
+                          "runs": [
+                            {
+                              "text": "Play next"
+                            }
+                          ]
+                        },
+                        "icon": {
+                          "iconType": "QUEUE_PLAY_NEXT"
+                        },
+                        "serviceEndpoint": {
+                          "queueAddEndpoint": {
+                            "queueTarget": {
+                              "videoId": "l4VlMZdsoMk",
+                              "onEmptyQueue": {
+                                "watchEndpoint": {
+                                  "videoId": "l4VlMZdsoMk"
+                                }
+                              }
+                            },
+                            "queueInsertPosition": "INSERT_AFTER_CURRENT_VIDEO",
+                            "commands": [
+                              {
+                                "addToToastAction": {
+                                  "item": {
+                                    "notificationTextRenderer": {
+                                      "successResponseText": {
+                                        "runs": [
+                                          {
+                                            "text": "Song will play next"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "menuServiceItemRenderer": {
+                        "text": {
+                          "runs": [
+                            {
+                              "text": "Add to queue"
+                            }
+                          ]
+                        },
+                        "icon": {
+                          "iconType": "ADD_TO_REMOTE_QUEUE"
+                        },
+                        "serviceEndpoint": {
+                          "queueAddEndpoint": {
+                            "queueTarget": {
+                              "videoId": "l4VlMZdsoMk",
+                              "onEmptyQueue": {
+                                "watchEndpoint": {
+                                  "videoId": "l4VlMZdsoMk"
+                                }
+                              }
+                            },
+                            "queueInsertPosition": "INSERT_AT_END",
+                            "commands": [
+                              {
+                                "addToToastAction": {
+                                  "item": {
+                                    "notificationTextRenderer": {
+                                      "successResponseText": {
+                                        "runs": [
+                                          {
+                                            "text": "Song added to queue"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "toggleMenuServiceItemRenderer": {
+                        "defaultText": {
+                          "runs": [
+                            {
+                              "text": "Add to liked songs"
+                            }
+                          ]
+                        },
+                        "defaultIcon": {
+                          "iconType": "FAVORITE"
+                        },
+                        "defaultServiceEndpoint": {
+                          "modalEndpoint": {
+                            "modal": {
+                              "modalWithTitleAndButtonRenderer": {
+                                "title": {
+                                  "runs": [
+                                    {
+                                      "text": "Like this song"
+                                    }
+                                  ]
+                                },
+                                "content": {
+                                  "runs": [
+                                    {
+                                      "text": "Improve recommendations and save music after signing in"
+                                    }
+                                  ]
+                                },
+                                "button": {
+                                  "buttonRenderer": {
+                                    "style": "STYLE_BLUE_TEXT",
+                                    "isDisabled": false,
+                                    "text": {
+                                      "runs": [
+                                        {
+                                          "text": "Sign in"
+                                        }
+                                      ]
+                                    },
+                                    "navigationEndpoint": {
+                                      "signInEndpoint": {
+                                        "hack": true
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "toggledText": {
+                          "runs": [
+                            {
+                              "text": "Remove from liked songs"
+                            }
+                          ]
+                        },
+                        "toggledIcon": {
+                          "iconType": "UNFAVORITE"
+                        }
+                      }
+                    },
+                    {
+                      "menuServiceItemDownloadRenderer": {
+                        "serviceEndpoint": {
+                          "offlineVideoEndpoint": {
+                            "videoId": "l4VlMZdsoMk",
+                            "onAddCommand": {
+                              "getDownloadActionCommand": {
+                                "videoId": "l4VlMZdsoMk",
+                                "params": "CAI%3D"
+                              }
+                            }
+                          }
+                        },
+                        "badgeIcon": {
+                          "iconType": "PREMIUM_STANDALONE_CAIRO"
+                        }
+                      }
+                    },
+                    {
+                      "menuNavigationItemRenderer": {
+                        "text": {
+                          "runs": [
+                            {
+                              "text": "Save to playlist"
+                            }
+                          ]
+                        },
+                        "icon": {
+                          "iconType": "ADD_TO_PLAYLIST"
+                        },
+                        "navigationEndpoint": {
+                          "modalEndpoint": {
+                            "modal": {
+                              "modalWithTitleAndButtonRenderer": {
+                                "title": {
+                                  "runs": [
+                                    {
+                                      "text": "Save this for later"
+                                    }
+                                  ]
+                                },
+                                "content": {
+                                  "runs": [
+                                    {
+                                      "text": "Make playlists and share them after signing in"
+                                    }
+                                  ]
+                                },
+                                "button": {
+                                  "buttonRenderer": {
+                                    "style": "STYLE_BLUE_TEXT",
+                                    "isDisabled": false,
+                                    "text": {
+                                      "runs": [
+                                        {
+                                          "text": "Sign in"
+                                        }
+                                      ]
+                                    },
+                                    "navigationEndpoint": {
+                                      "signInEndpoint": {
+                                        "hack": true
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "menuNavigationItemRenderer": {
+                        "text": {
+                          "runs": [
+                            {
+                              "text": "Share"
+                            }
+                          ]
+                        },
+                        "icon": {
+                          "iconType": "SHARE"
+                        },
+                        "navigationEndpoint": {
+                          "shareEntityEndpoint": {
+                            "sharePanelType": "SHARE_PANEL_TYPE_UNIFIED_SHARE_PANEL"
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "accessibility": {
+                    "accessibilityData": {
+                      "label": "Action menu"
+                    }
+                  }
+                }
+              },
+              "playlistItemData": {
+                "videoId": "l4VlMZdsoMk"
+              },
+              "flexColumnDisplayStyle": "MUSIC_RESPONSIVE_LIST_ITEM_FLEX_COLUMN_DISPLAY_STYLE_TWO_LINE_STACK",
+              "itemHeight": "MUSIC_RESPONSIVE_LIST_ITEM_HEIGHT_TALL"
+            }
+          },
+          {
+            "musicResponsiveListItemRenderer": {
+              "thumbnail": {
+                "musicThumbnailRenderer": {
+                  "thumbnail": {
+                    "thumbnails": [
+                      {
+                        "url": "https://i.ytimg.com/vi/GJ1XyKBJa1c/hqdefault.jpg?sqp=-oaymwEWCJADEOEBIAQqCggAEOADGC0guwJIWg&rs=AMzJL3naIo7cAG72qUl2kugThjqR2391yQ",
+                        "width": 400,
+                        "height": 225
+                      }
+                    ]
+                  },
+                  "thumbnailCrop": "MUSIC_THUMBNAIL_CROP_UNSPECIFIED",
+                  "thumbnailScale": "MUSIC_THUMBNAIL_SCALE_ASPECT_FIT"
+                }
+              },
+              "overlay": {
+                "musicItemThumbnailOverlayRenderer": {
+                  "background": {
+                    "verticalGradient": {
+                      "gradientLayerColors": [
+                        "3422552064",
+                        "3422552064"
+                      ]
+                    }
+                  },
+                  "content": {
+                    "musicPlayButtonRenderer": {
+                      "playNavigationEndpoint": {
+                        "watchEndpoint": {
+                          "videoId": "GJ1XyKBJa1c",
+                          "playerParams": "0gcJCQkB-iE-y48-",
+                          "watchEndpointMusicSupportedConfigs": {
+                            "watchEndpointMusicConfig": {
+                              "musicVideoType": "MUSIC_VIDEO_TYPE_UGC"
+                            }
+                          }
+                        }
+                      },
+                      "playIcon": {
+                        "iconType": "PLAY_ARROW"
+                      },
+                      "pauseIcon": {
+                        "iconType": "PAUSE"
+                      },
+                      "iconColor": 4294967295,
+                      "backgroundColor": 0,
+                      "activeBackgroundColor": 0,
+                      "loadingIndicatorColor": 14745645,
+                      "playingIcon": {
+                        "iconType": "VOLUME_UP"
+                      },
+                      "iconLoadingColor": 0,
+                      "activeScaleFactor": 1,
+                      "buttonSize": "MUSIC_PLAY_BUTTON_SIZE_SMALL",
+                      "rippleTarget": "MUSIC_PLAY_BUTTON_RIPPLE_TARGET_SELF",
+                      "accessibilityPlayData": {
+                        "accessibilityData": {
+                          "label": "Play Eminem Puke & Kill you Live from New York city - Jérémie Sauvé"
+                        }
+                      },
+                      "accessibilityPauseData": {
+                        "accessibilityData": {
+                          "label": "Pause Eminem Puke & Kill you Live from New York city - Jérémie Sauvé"
+                        }
+                      }
+                    }
+                  },
+                  "contentPosition": "MUSIC_ITEM_THUMBNAIL_OVERLAY_CONTENT_POSITION_CENTERED",
+                  "displayStyle": "MUSIC_ITEM_THUMBNAIL_OVERLAY_DISPLAY_STYLE_PERSISTENT"
+                }
+              },
+              "flexColumns": [
+                {
+                  "musicResponsiveListItemFlexColumnRenderer": {
+                    "text": {
+                      "runs": [
+                        {
+                          "text": "Eminem Puke & Kill you Live from New York city",
+                          "navigationEndpoint": {
+                            "watchEndpoint": {
+                              "videoId": "GJ1XyKBJa1c",
+                              "watchEndpointMusicSupportedConfigs": {
+                                "watchEndpointMusicConfig": {
+                                  "musicVideoType": "MUSIC_VIDEO_TYPE_UGC"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+                  }
+                },
+                {
+                  "musicResponsiveListItemFlexColumnRenderer": {
+                    "text": {
+                      "runs": [
+                        {
+                          "text": "Jérémie Sauvé",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {
+                              "browseId": "UCBBsf2TblqGjmt1L0REnvoQ",
+                              "browseEndpointContextSupportedConfigs": {
+                                "browseEndpointContextMusicConfig": {
+                                  "pageType": "MUSIC_PAGE_TYPE_USER_CHANNEL"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "text": " • "
+                        },
+                        {
+                          "text": "699K views"
+                        },
+                        {
+                          "text": " • "
+                        },
+                        {
+                          "text": "4:26"
+                        }
+                      ],
+                      "accessibility": {
+                        "accessibilityData": {
+                          "label": "Jérémie Sauvé • 699 thousand views • 4 minutes, 26 seconds"
+                        }
+                      }
+                    },
+                    "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+                  }
+                }
+              ],
+              "menu": {
+                "menuRenderer": {
+                  "items": [
+                    {
+                      "menuNavigationItemRenderer": {
+                        "text": {
+                          "runs": [
+                            {
+                              "text": "Start mix"
+                            }
+                          ]
+                        },
+                        "icon": {
+                          "iconType": "MIX"
+                        },
+                        "navigationEndpoint": {
+                          "watchEndpoint": {
+                            "videoId": "GJ1XyKBJa1c",
+                            "playlistId": "RDAMVMGJ1XyKBJa1c",
+                            "params": "wAEB",
+                            "watchEndpointMusicSupportedConfigs": {
+                              "watchEndpointMusicConfig": {
+                                "musicVideoType": "MUSIC_VIDEO_TYPE_UGC"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "menuServiceItemRenderer": {
+                        "text": {
+                          "runs": [
+                            {
+                              "text": "Play next"
+                            }
+                          ]
+                        },
+                        "icon": {
+                          "iconType": "QUEUE_PLAY_NEXT"
+                        },
+                        "serviceEndpoint": {
+                          "queueAddEndpoint": {
+                            "queueTarget": {
+                              "videoId": "GJ1XyKBJa1c",
+                              "onEmptyQueue": {
+                                "watchEndpoint": {
+                                  "videoId": "GJ1XyKBJa1c"
+                                }
+                              }
+                            },
+                            "queueInsertPosition": "INSERT_AFTER_CURRENT_VIDEO",
+                            "commands": [
+                              {
+                                "addToToastAction": {
+                                  "item": {
+                                    "notificationTextRenderer": {
+                                      "successResponseText": {
+                                        "runs": [
+                                          {
+                                            "text": "Song will play next"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "menuServiceItemRenderer": {
+                        "text": {
+                          "runs": [
+                            {
+                              "text": "Add to queue"
+                            }
+                          ]
+                        },
+                        "icon": {
+                          "iconType": "ADD_TO_REMOTE_QUEUE"
+                        },
+                        "serviceEndpoint": {
+                          "queueAddEndpoint": {
+                            "queueTarget": {
+                              "videoId": "GJ1XyKBJa1c",
+                              "onEmptyQueue": {
+                                "watchEndpoint": {
+                                  "videoId": "GJ1XyKBJa1c"
+                                }
+                              }
+                            },
+                            "queueInsertPosition": "INSERT_AT_END",
+                            "commands": [
+                              {
+                                "addToToastAction": {
+                                  "item": {
+                                    "notificationTextRenderer": {
+                                      "successResponseText": {
+                                        "runs": [
+                                          {
+                                            "text": "Song added to queue"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "toggleMenuServiceItemRenderer": {
+                        "defaultText": {
+                          "runs": [
+                            {
+                              "text": "Add to liked songs"
+                            }
+                          ]
+                        },
+                        "defaultIcon": {
+                          "iconType": "FAVORITE"
+                        },
+                        "defaultServiceEndpoint": {
+                          "modalEndpoint": {
+                            "modal": {
+                              "modalWithTitleAndButtonRenderer": {
+                                "title": {
+                                  "runs": [
+                                    {
+                                      "text": "Like this song"
+                                    }
+                                  ]
+                                },
+                                "content": {
+                                  "runs": [
+                                    {
+                                      "text": "Improve recommendations and save music after signing in"
+                                    }
+                                  ]
+                                },
+                                "button": {
+                                  "buttonRenderer": {
+                                    "style": "STYLE_BLUE_TEXT",
+                                    "isDisabled": false,
+                                    "text": {
+                                      "runs": [
+                                        {
+                                          "text": "Sign in"
+                                        }
+                                      ]
+                                    },
+                                    "navigationEndpoint": {
+                                      "signInEndpoint": {
+                                        "hack": true
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "toggledText": {
+                          "runs": [
+                            {
+                              "text": "Remove from liked songs"
+                            }
+                          ]
+                        },
+                        "toggledIcon": {
+                          "iconType": "UNFAVORITE"
+                        }
+                      }
+                    },
+                    {
+                      "menuServiceItemDownloadRenderer": {
+                        "serviceEndpoint": {
+                          "offlineVideoEndpoint": {
+                            "videoId": "GJ1XyKBJa1c",
+                            "onAddCommand": {
+                              "getDownloadActionCommand": {
+                                "videoId": "GJ1XyKBJa1c",
+                                "params": "CAI%3D"
+                              }
+                            }
+                          }
+                        },
+                        "badgeIcon": {
+                          "iconType": "PREMIUM_STANDALONE_CAIRO"
+                        }
+                      }
+                    },
+                    {
+                      "menuNavigationItemRenderer": {
+                        "text": {
+                          "runs": [
+                            {
+                              "text": "Save to playlist"
+                            }
+                          ]
+                        },
+                        "icon": {
+                          "iconType": "ADD_TO_PLAYLIST"
+                        },
+                        "navigationEndpoint": {
+                          "modalEndpoint": {
+                            "modal": {
+                              "modalWithTitleAndButtonRenderer": {
+                                "title": {
+                                  "runs": [
+                                    {
+                                      "text": "Save this for later"
+                                    }
+                                  ]
+                                },
+                                "content": {
+                                  "runs": [
+                                    {
+                                      "text": "Make playlists and share them after signing in"
+                                    }
+                                  ]
+                                },
+                                "button": {
+                                  "buttonRenderer": {
+                                    "style": "STYLE_BLUE_TEXT",
+                                    "isDisabled": false,
+                                    "text": {
+                                      "runs": [
+                                        {
+                                          "text": "Sign in"
+                                        }
+                                      ]
+                                    },
+                                    "navigationEndpoint": {
+                                      "signInEndpoint": {
+                                        "hack": true
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "menuNavigationItemRenderer": {
+                        "text": {
+                          "runs": [
+                            {
+                              "text": "Share"
+                            }
+                          ]
+                        },
+                        "icon": {
+                          "iconType": "SHARE"
+                        },
+                        "navigationEndpoint": {
+                          "shareEntityEndpoint": {
+                            "sharePanelType": "SHARE_PANEL_TYPE_UNIFIED_SHARE_PANEL"
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "accessibility": {
+                    "accessibilityData": {
+                      "label": "Action menu"
+                    }
+                  }
+                }
+              },
+              "playlistItemData": {
+                "videoId": "GJ1XyKBJa1c"
+              },
+              "flexColumnDisplayStyle": "MUSIC_RESPONSIVE_LIST_ITEM_FLEX_COLUMN_DISPLAY_STYLE_TWO_LINE_STACK",
+              "itemHeight": "MUSIC_RESPONSIVE_LIST_ITEM_HEIGHT_TALL"
+            }
+          }
+        ],
+        "buttons": [
+          {
+            "buttonRenderer": {
+              "style": "STYLE_DARK_ON_WHITE",
+              "size": "SIZE_DEFAULT",
+              "isDisabled": false,
+              "text": {
+                "runs": [
+                  {
+                    "text": "Play"
+                  }
+                ]
+              },
+              "icon": {
+                "iconType": "PLAY_ARROW"
+              },
+              "accessibility": {
+                "label": "Play"
+              },
+              "accessibilityData": {
+                "accessibilityData": {
+                  "label": "Play"
+                }
+              },
+              "command": {
+                "watchEndpoint": {
+                  "videoId": "D1I1x2pYMK0",
+                  "params": "wAEB",
+                  "watchEndpointMusicSupportedConfigs": {
+                    "watchEndpointMusicConfig": {
+                      "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "buttonRenderer": {
+              "style": "STYLE_WHITE_TRANSLUCENT",
+              "text": {
+                "runs": [
+                  {
+                    "text": "Save"
+                  }
+                ]
+              },
+              "icon": {
+                "iconType": "PLAYLIST_ADD"
+              },
+              "accessibility": {
+                "label": "Save to playlist"
+              },
+              "accessibilityData": {
+                "accessibilityData": {
+                  "label": "Save to playlist"
+                }
+              },
+              "command": {
+                "modalEndpoint": {
+                  "modal": {
+                    "modalWithTitleAndButtonRenderer": {
+                      "title": {
+                        "runs": [
+                          {
+                            "text": "Save this for later"
+                          }
+                        ]
+                      },
+                      "content": {
+                        "runs": [
+                          {
+                            "text": "Make playlists and share them after signing in"
+                          }
+                        ]
+                      },
+                      "button": {
+                        "buttonRenderer": {
+                          "style": "STYLE_BLUE_TEXT",
+                          "isDisabled": false,
+                          "text": {
+                            "runs": [
+                              {
+                                "text": "Sign in"
+                              }
+                            ]
+                          },
+                          "navigationEndpoint": {
+                            "signInEndpoint": {
+                              "hack": true
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "menu": {
+          "menuRenderer": {
+            "items": [
+              {
+                "menuNavigationItemRenderer": {
+                  "text": {
+                    "runs": [
+                      {
+                        "text": "Start mix"
+                      }
+                    ]
+                  },
+                  "icon": {
+                    "iconType": "MIX"
+                  },
+                  "navigationEndpoint": {
+                    "watchEndpoint": {
+                      "videoId": "D1I1x2pYMK0",
+                      "playlistId": "RDAMVMD1I1x2pYMK0",
+                      "params": "wAEB",
+                      "watchEndpointMusicSupportedConfigs": {
+                        "watchEndpointMusicConfig": {
+                          "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "menuServiceItemRenderer": {
+                  "text": {
+                    "runs": [
+                      {
+                        "text": "Play next"
+                      }
+                    ]
+                  },
+                  "icon": {
+                    "iconType": "QUEUE_PLAY_NEXT"
+                  },
+                  "serviceEndpoint": {
+                    "queueAddEndpoint": {
+                      "queueTarget": {
+                        "videoId": "D1I1x2pYMK0",
+                        "onEmptyQueue": {
+                          "watchEndpoint": {
+                            "videoId": "D1I1x2pYMK0",
+                            "playerParams": "0gcJCbEBfxgHrFLt"
+                          }
+                        }
+                      },
+                      "queueInsertPosition": "INSERT_AFTER_CURRENT_VIDEO",
+                      "commands": [
+                        {
+                          "addToToastAction": {
+                            "item": {
+                              "notificationTextRenderer": {
+                                "successResponseText": {
+                                  "runs": [
+                                    {
+                                      "text": "Song will play next"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "menuServiceItemRenderer": {
+                  "text": {
+                    "runs": [
+                      {
+                        "text": "Add to queue"
+                      }
+                    ]
+                  },
+                  "icon": {
+                    "iconType": "ADD_TO_REMOTE_QUEUE"
+                  },
+                  "serviceEndpoint": {
+                    "queueAddEndpoint": {
+                      "queueTarget": {
+                        "videoId": "D1I1x2pYMK0",
+                        "onEmptyQueue": {
+                          "watchEndpoint": {
+                            "videoId": "D1I1x2pYMK0",
+                            "playerParams": "0gcJCV0LYeQlTpbE"
+                          }
+                        }
+                      },
+                      "queueInsertPosition": "INSERT_AT_END",
+                      "commands": [
+                        {
+                          "addToToastAction": {
+                            "item": {
+                              "notificationTextRenderer": {
+                                "successResponseText": {
+                                  "runs": [
+                                    {
+                                      "text": "Song added to queue"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "toggleMenuServiceItemRenderer": {
+                  "defaultText": {
+                    "runs": [
+                      {
+                        "text": "Add to liked songs"
+                      }
+                    ]
+                  },
+                  "defaultIcon": {
+                    "iconType": "FAVORITE"
+                  },
+                  "defaultServiceEndpoint": {
+                    "modalEndpoint": {
+                      "modal": {
+                        "modalWithTitleAndButtonRenderer": {
+                          "title": {
+                            "runs": [
+                              {
+                                "text": "Like this song"
+                              }
+                            ]
+                          },
+                          "content": {
+                            "runs": [
+                              {
+                                "text": "Improve recommendations and save music after signing in"
+                              }
+                            ]
+                          },
+                          "button": {
+                            "buttonRenderer": {
+                              "style": "STYLE_BLUE_TEXT",
+                              "isDisabled": false,
+                              "text": {
+                                "runs": [
+                                  {
+                                    "text": "Sign in"
+                                  }
+                                ]
+                              },
+                              "navigationEndpoint": {
+                                "signInEndpoint": {
+                                  "hack": true
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "toggledText": {
+                    "runs": [
+                      {
+                        "text": "Remove from liked songs"
+                      }
+                    ]
+                  },
+                  "toggledIcon": {
+                    "iconType": "UNFAVORITE"
+                  }
+                }
+              },
+              {
+                "menuServiceItemDownloadRenderer": {
+                  "serviceEndpoint": {
+                    "offlineVideoEndpoint": {
+                      "videoId": "D1I1x2pYMK0",
+                      "onAddCommand": {
+                        "getDownloadActionCommand": {
+                          "videoId": "D1I1x2pYMK0",
+                          "params": "CAI%3D"
+                        }
+                      }
+                    }
+                  },
+                  "badgeIcon": {
+                    "iconType": "PREMIUM_STANDALONE_CAIRO"
+                  }
+                }
+              },
+              {
+                "menuNavigationItemRenderer": {
+                  "text": {
+                    "runs": [
+                      {
+                        "text": "Save to playlist"
+                      }
+                    ]
+                  },
+                  "icon": {
+                    "iconType": "ADD_TO_PLAYLIST"
+                  },
+                  "navigationEndpoint": {
+                    "modalEndpoint": {
+                      "modal": {
+                        "modalWithTitleAndButtonRenderer": {
+                          "title": {
+                            "runs": [
+                              {
+                                "text": "Save this for later"
+                              }
+                            ]
+                          },
+                          "content": {
+                            "runs": [
+                              {
+                                "text": "Make playlists and share them after signing in"
+                              }
+                            ]
+                          },
+                          "button": {
+                            "buttonRenderer": {
+                              "style": "STYLE_BLUE_TEXT",
+                              "isDisabled": false,
+                              "text": {
+                                "runs": [
+                                  {
+                                    "text": "Sign in"
+                                  }
+                                ]
+                              },
+                              "navigationEndpoint": {
+                                "signInEndpoint": {
+                                  "hack": true
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "menuNavigationItemRenderer": {
+                  "text": {
+                    "runs": [
+                      {
+                        "text": "Go to album"
+                      }
+                    ]
+                  },
+                  "icon": {
+                    "iconType": "ALBUM"
+                  },
+                  "navigationEndpoint": {
+                    "browseEndpoint": {
+                      "browseId": "MPREb_1Xjf214SdV1",
+                      "browseEndpointContextSupportedConfigs": {
+                        "browseEndpointContextMusicConfig": {
+                          "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "menuNavigationItemRenderer": {
+                  "text": {
+                    "runs": [
+                      {
+                        "text": "Go to artist"
+                      }
+                    ]
+                  },
+                  "icon": {
+                    "iconType": "ARTIST"
+                  },
+                  "navigationEndpoint": {
+                    "browseEndpoint": {
+                      "browseId": "UCedvOgsKFzcK3hA5taf3KoQ",
+                      "browseEndpointContextSupportedConfigs": {
+                        "browseEndpointContextMusicConfig": {
+                          "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "menuNavigationItemRenderer": {
+                  "text": {
+                    "runs": [
+                      {
+                        "text": "View song credits"
+                      }
+                    ]
+                  },
+                  "icon": {
+                    "iconType": "PEOPLE_GROUP"
+                  },
+                  "navigationEndpoint": {
+                    "browseEndpoint": {
+                      "browseId": "MPTCD1I1x2pYMK0",
+                      "browseEndpointContextSupportedConfigs": {
+                        "browseEndpointContextMusicConfig": {
+                          "pageType": "MUSIC_PAGE_TYPE_TRACK_CREDITS"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "menuNavigationItemRenderer": {
+                  "text": {
+                    "runs": [
+                      {
+                        "text": "Share"
+                      }
+                    ]
+                  },
+                  "icon": {
+                    "iconType": "SHARE"
+                  },
+                  "navigationEndpoint": {
+                    "shareEntityEndpoint": {
+                      "sharePanelType": "SHARE_PANEL_TYPE_UNIFIED_SHARE_PANEL"
+                    }
+                  }
+                }
+              }
+            ],
+            "accessibility": {
+              "accessibilityData": {
+                "label": "Action menu"
+              }
+            }
+          }
+        },
+        "onTap": {
+          "watchEndpoint": {
+            "videoId": "D1I1x2pYMK0",
+            "watchEndpointMusicSupportedConfigs": {
+              "watchEndpointMusicConfig": {
+                "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+              }
+            }
+          }
+        },
+        "subtitleBadges": [
+          {
+            "musicInlineBadgeRenderer": {
+              "icon": {
+                "iconType": "MUSIC_EXPLICIT_BADGE"
+              },
+              "accessibilityData": {
+                "accessibilityData": {
+                  "label": "Explicit"
+                }
+              }
+            }
+          }
+        ],
+        "thumbnailOverlay": {
+          "musicItemThumbnailOverlayRenderer": {
+            "background": {
+              "verticalGradient": {
+                "gradientLayerColors": [
+                  "3422552064",
+                  "3422552064"
+                ]
+              }
+            },
+            "content": {
+              "musicPlayButtonRenderer": {
+                "playNavigationEndpoint": {
+                  "watchEndpoint": {
+                    "videoId": "D1I1x2pYMK0",
+                    "watchEndpointMusicSupportedConfigs": {
+                      "watchEndpointMusicConfig": {
+                        "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                      }
+                    }
+                  }
+                },
+                "playIcon": {
+                  "iconType": "PLAY_ARROW"
+                },
+                "pauseIcon": {
+                  "iconType": "PAUSE"
+                },
+                "iconColor": 4294967295,
+                "backgroundColor": 0,
+                "activeBackgroundColor": 0,
+                "loadingIndicatorColor": 14745645,
+                "playingIcon": {
+                  "iconType": "VOLUME_UP"
+                },
+                "iconLoadingColor": 0,
+                "activeScaleFactor": 1,
+                "buttonSize": "MUSIC_PLAY_BUTTON_SIZE_LARGE",
+                "rippleTarget": "MUSIC_PLAY_BUTTON_RIPPLE_TARGET_SELF",
+                "accessibilityPlayData": {
+                  "accessibilityData": {
+                    "label": "Play Kill You - Eminem"
+                  }
+                },
+                "accessibilityPauseData": {
+                  "accessibilityData": {
+                    "label": "Pause Kill You - Eminem"
+                  }
+                }
+              }
+            },
+            "contentPosition": "MUSIC_ITEM_THUMBNAIL_OVERLAY_CONTENT_POSITION_CENTERED",
+            "displayStyle": "MUSIC_ITEM_THUMBNAIL_OVERLAY_DISPLAY_STYLE_PERSISTENT"
+          }
+        }
+      }
+    }
+  ]
+}

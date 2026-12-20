@@ -5,6 +5,12 @@
 - Added rich search suggestions (`YTMusic.getRichSearchSuggestions`, `SearchParser.parseSuggestions`, and `SearchSuggestionsResult`) returning both text queries and clickable catalog entities (artists, songs, videos, albums, playlists).
 - Added watch queue / radio tuner chips (`WatchQueueChip`, `WatchPlaylistResult.chips`, `WatchParser.parseQueueChips`, and optional `params` on `YTMusic.getWatchPlaylist`).
 - Added track credits support (`YTMusic.getSongCredits`, `CreditsParser`, `SongCredits`, `SongCreditSection`, and `trackCreditsBrowsePrefix` for `MUSIC_PAGE_TYPE_TRACK_CREDITS` / `MPTC<videoId>`).
+- Added search top result support (`YTMusic.searchWithTopResult`, `SearchParser.parseSearchResults`, `SearchTopResult`, and `SearchResults`) plus Community and Featured playlist filters (`searchCommunityPlaylists`, `searchFeaturedPlaylists`, `searchParamsCommunityPlaylists`, `searchParamsFeaturedPlaylists`).
+- Added artist page sections and discography links: `ArtistFull.livePerformances`, `playlistsByArtist`, and carousel `More` targets (`albumsMore`, `singlesMore`, `videosMore`, `livePerformancesMore`, `playlistsByArtistMore`) via `ArtistBrowseMore` and `MUSIC_PAGE_TYPE_ARTIST_DISCOGRAPHY`.
+- Added album header metadata: `AlbumFull.secondSubtitle`, `trackCount`, and `durationSeconds` from `musicResponsiveHeaderRenderer.secondSubtitle`.
+
+**Fixes**
+- Fixed localized search rows (for example Italian `Brano` / `Artista`) being misclassified from menu browse endpoints; row kind is now resolved from locale-independent title and play endpoints first.
 
 ## 1.10.0
 

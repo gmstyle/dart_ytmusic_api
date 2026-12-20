@@ -31,6 +31,7 @@ class AlbumParser {
       "background",
       "thumbnails",
     ]).map((item) => ThumbnailFull.fromMap(item)).toList();
+    final secondSubtitle = _extractSecondSubtitle(data);
 
     return AlbumFull(
       name: albumBasic.name,
@@ -57,7 +58,92 @@ class AlbumParser {
       ),
       description: _extractDescription(data),
       isSaved: parseHeaderSavedState(data),
+      secondSubtitle: secondSubtitle,
+      trackCount: parseTrackCount(secondSubtitle),
+      durationSeconds: parseSecondSubtitleDuration(secondSubtitle),
     );
+  }
+
+  static String? _extractSecondSubtitle(dynamic data) {
+    for (final header in traverseList(data, [
+      'musicResponsiveHeaderRenderer',
+    ])) {
+      if (header is! Map) continue;
+      final text = parseSecondSubtitleText(header['secondSubtitle']);
+      if (text != null) return text;
+    }
+    if (data is Map) {
+      final direct = parseSecondSubtitleText(data['secondSubtitle']);
+      if (direct != null) return direct;
+      final header = data['header'];
+      if (header is Map) {
+        final nested = parseSecondSubtitleText(header['secondSubtitle']);
+        if (nested != null) return nested;
+      }
+    }
+    return null;
+  }
+
+  /// Extracts the plain text of an album header `secondSubtitle` node.
+  static String? parseSecondSubtitleText(dynamic node) {
+    if (node == null) return null;
+    if (node is String) {
+      final trimmed = node.trim();
+      return trimmed.isEmpty ? null : trimmed;
+    }
+    if (node is Map) {
+      final runs = node['runs'];
+      if (runs is List) {
+        final text = runs
+            .map((r) => r is Map ? (r['text']?.toString() ?? '') : '')
+            .join()
+            .trim();
+        if (text.isNotEmpty) return text;
+      }
+      final simple = node['simpleText'];
+      if (simple is String && simple.trim().isNotEmpty) return simple.trim();
+    }
+    return null;
+  }
+
+  /// Parses the track count from an album `secondSubtitle` such as
+  /// `19 songs • 1 hour, 17 minutes`.
+  static int? parseTrackCount(String? secondSubtitle) {
+    if (secondSubtitle == null || secondSubtitle.trim().isEmpty) return null;
+    final firstSegment = secondSubtitle.split('•').first.trim();
+    final match = RegExp(r'^(\d+)').firstMatch(firstSegment);
+    if (match == null) return null;
+    return int.tryParse(match.group(1)!);
+  }
+
+  /// Parses the human-readable duration from an album `secondSubtitle` such as
+  /// `19 songs • 1 hour, 17 minutes` into seconds.
+  static int? parseSecondSubtitleDuration(String? secondSubtitle) {
+    if (secondSubtitle == null || secondSubtitle.trim().isEmpty) return null;
+    final matches = RegExp(
+      r'(\d+)\s*(hours?|hrs?|h|minutes?|mins?|minut[oi]|m|seconds?|secs?|second[oi]|ore|ora|s)\b',
+      caseSensitive: false,
+    ).allMatches(secondSubtitle);
+    var totalSeconds = 0;
+    var found = false;
+    for (final match in matches) {
+      final value = int.tryParse(match.group(1)!);
+      if (value == null) continue;
+      final unit = match.group(2)!.toLowerCase();
+      final int multiplier;
+      if (unit.startsWith('h') || unit.startsWith('o')) {
+        multiplier = 3600;
+      } else if (unit.startsWith('m')) {
+        multiplier = 60;
+      } else if (unit.startsWith('s')) {
+        multiplier = 1;
+      } else {
+        continue;
+      }
+      totalSeconds += value * multiplier;
+      found = true;
+    }
+    return found ? totalSeconds : null;
   }
 
   static String? _extractDescription(dynamic data) {
@@ -139,9 +225,21 @@ class AlbumParser {
         traverseString(item, ["overlay", "playlistId"]) ??
         traverseString(item, ["thumbnailOverlay", "playlistId"]);
 
+    final albumId =
+        traverseString(item, [
+          "navigationEndpoint",
+          "browseEndpoint",
+          "browseId",
+        ]) ??
+        traverseList(item, [
+          "browseId",
+        ]).whereType<String>().where((id) => id.startsWith('MP')).firstOrNull ??
+        traverseList(item, ["browseId"]).whereType<String>().lastOrNull ??
+        '';
+
     return AlbumDetailed(
       type: "ALBUM",
-      albumId: traverseList(item, ["browseId"]).last,
+      albumId: albumId,
       playlistId: playlistId ?? '',
       artists: artists,
       year: processYear(columns.last?['text']),

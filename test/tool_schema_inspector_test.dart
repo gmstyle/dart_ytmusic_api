@@ -19,6 +19,24 @@ void main() {
       }
     });
 
+    test('recognizes artist discography page type and card shelf', () {
+      final data = jsonDecode(
+        File('test/fixtures/artist_sections_mariah.json').readAsStringSync(),
+      );
+      final report = inspectInnertubeSchema(data);
+      expect(report.pageTypes, contains('MUSIC_PAGE_TYPE_ARTIST_DISCOGRAPHY'));
+      expect(report.unknownPageTypes, isEmpty);
+
+      final search = jsonDecode(
+        File(
+          'test/fixtures/search_top_result_daft_punk.json',
+        ).readAsStringSync(),
+      );
+      final searchReport = inspectInnertubeSchema(search);
+      expect(searchReport.renderers, contains('musicCardShelfRenderer'));
+      expect(searchReport.unknownRenderers, isEmpty);
+    });
+
     test('flags unknown renderers, page types, video types, and browseIds', () {
       final payload = {
         'contents': {

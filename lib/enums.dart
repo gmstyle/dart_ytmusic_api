@@ -54,6 +54,10 @@ const String searchParamsArtists = 'Eg-KAQwIABAAGAAgASgAMABqChAEEAMQCRAFEAo%3D';
 const String searchParamsAlbums = 'Eg-KAQwIABAAGAEgACgAMABqChAEEAMQCRAFEAo%3D';
 const String searchParamsPlaylists =
     'Eg-KAQwIABAAGAAgACgBMABqChAEEAMQCRAFEAo%3D';
+const String searchParamsCommunityPlaylists =
+    'EgeKAQQoAEABagwQDhAKEAMQBBAJEAU%3D';
+const String searchParamsFeaturedPlaylists =
+    'EgeKAQQoADgBagwQDhAKEAMQBBAJEAU%3D';
 const String searchParamsPodcasts = 'EgWKAQJQAWoMEA4QChADEAQQCRAF';
 const String searchParamsEpisodes = 'EgWKAQJIAWoMEA4QChADEAQQCRAF';
 const String searchParamsProfiles = 'EgWKAQJYAWoMEA4QChADEAQQCRAF';

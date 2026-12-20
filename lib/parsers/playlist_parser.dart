@@ -432,6 +432,46 @@ class PlaylistParser {
     return 0;
   }
 
+  static List<dynamic> _secondFlexColumnRuns(
+    dynamic item,
+    List<dynamic> columns,
+  ) {
+    if (item is Map) {
+      final flexColumns = item['flexColumns'];
+      if (flexColumns is List && flexColumns.length > 1) {
+        final column = flexColumns[1];
+        if (column is Map) {
+          final renderer = column['musicResponsiveListItemFlexColumnRenderer'];
+          if (renderer is Map) {
+            final text = renderer['text'];
+            if (text is Map && text['runs'] is List) {
+              return text['runs'] as List<dynamic>;
+            }
+          }
+        }
+      }
+    }
+    return columns.length > 1 ? columns.sublist(1) : const <dynamic>[];
+  }
+
+  static ArtistBasic? _creatorFallback(dynamic item, List<dynamic> columns) {
+    final runs = _secondFlexColumnRuns(item, columns);
+    for (final run in runs) {
+      if (run is! Map) continue;
+      final text = run['text']?.toString().trim() ?? '';
+      if (text.isEmpty || text == '•' || text == '·') continue;
+      final lower = text.toLowerCase();
+      if (lower == 'playlist' || lower == 'playlists') continue;
+      final artistId = traverseString(run, [
+        'navigationEndpoint',
+        'browseEndpoint',
+        'browseId',
+      ]);
+      return ArtistBasic(name: text, artistId: artistId);
+    }
+    return null;
+  }
+
   static PlaylistDetailed parseSearchResult(dynamic item) {
     final columns = traverseList(item, [
       "flexColumns",
@@ -440,19 +480,24 @@ class PlaylistParser {
 
     final title = columns[0];
     final parsedArtists = parseArtistRuns(columns);
+    final fallbackArtist = parsedArtists.isEmpty
+        ? _creatorFallback(item, columns)
+        : null;
     final artists = parsedArtists.isNotEmpty
         ? parsedArtists
         : [
-            ArtistBasic(
-              name:
-                  traverseString(columns.length > 3 ? columns[3] : null, [
-                    "text",
-                  ]) ??
-                  '',
-              artistId: traverseString(columns.length > 3 ? columns[3] : null, [
-                "browseId",
-              ]),
-            ),
+            fallbackArtist ??
+                ArtistBasic(
+                  name:
+                      traverseString(columns.length > 3 ? columns[3] : null, [
+                        "text",
+                      ]) ??
+                      '',
+                  artistId: traverseString(
+                    columns.length > 3 ? columns[3] : null,
+                    ["browseId"],
+                  ),
+                ),
           ];
 
     return PlaylistDetailed(

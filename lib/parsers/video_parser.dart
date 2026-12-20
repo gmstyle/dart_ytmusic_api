@@ -72,6 +72,36 @@ class VideoParser {
         ]);
   }
 
+  static final RegExp _viewCountPattern = RegExp(
+    r'[\d.,]+\s*(?:[KMBT]|mil|mln|mila|million|billion)?\s*'
+    r'(?:views?|plays?|visualizzazioni|riproduzioni|vistas?|reproducciones|'
+    r'visualizações|visualizacoes|aufrufe|vues|weergaven|wyświetlenia|'
+    r'visningar|visninger|katselut)\b',
+    caseSensitive: false,
+  );
+
+  static String? _viewCountFromFlexColumns(dynamic item) {
+    if (item is! Map) return null;
+    final flexColumns = item['flexColumns'];
+    if (flexColumns is! List || flexColumns.length < 2) return null;
+    final second = flexColumns[1];
+    if (second is! Map) return null;
+    final column = second['musicResponsiveListItemFlexColumnRenderer'];
+    if (column is! Map) return null;
+    final text = column['text'];
+    if (text is! Map) return null;
+    final runs = text['runs'];
+    if (runs is! List) return null;
+    for (final run in runs) {
+      if (run is! Map) continue;
+      final runText = run['text']?.toString().trim() ?? '';
+      if (runText.isNotEmpty && _viewCountPattern.hasMatch(runText)) {
+        return runText;
+      }
+    }
+    return null;
+  }
+
   static VideoDetailed parseSearchResult(dynamic item) {
     final columns = traverseList(item, [
       "flexColumns",
@@ -99,17 +129,7 @@ class VideoParser {
             ),
           ];
 
-    String? viewCount;
-    final flexColumns = item['flexColumns'] as List<dynamic>?;
-    if (flexColumns != null && flexColumns.length > 1) {
-      final secondCol =
-          flexColumns[1]['musicResponsiveListItemFlexColumnRenderer'];
-      final runs = secondCol?['text']?['runs'] as List<dynamic>?;
-      if (runs != null && runs.length > 2) {
-        viewCount = runs[2]['text'] as String?;
-      }
-    }
-
+    final viewCount = _viewCountFromFlexColumns(item);
     final musicVideoType = parseMusicVideoType(item);
 
     return VideoDetailed(
