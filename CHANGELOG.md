@@ -1,6 +1,7 @@
 ## Unreleased
 
 **New Features**
+- Added Explore hub support (`YTMusic.getExplore`, `ExploreParser.parseExplore`, `ExploreResult`, and `feMusicExplore`) returning `newReleases`, `newVideos`, `trending` (with `trendingTitle` and `trendingPlaylistId`), and `moods` from `FEmusic_explore` in a single request.
 - Added rich search suggestions (`YTMusic.getRichSearchSuggestions`, `SearchParser.parseSuggestions`, and `SearchSuggestionsResult`) returning both text queries and clickable catalog entities (artists, songs, videos, albums, playlists).
 - Added watch queue / radio tuner chips (`WatchQueueChip`, `WatchPlaylistResult.chips`, `WatchParser.parseQueueChips`, and optional `params` on `YTMusic.getWatchPlaylist`).
 - Added track credits support (`YTMusic.getSongCredits`, `CreditsParser`, `SongCredits`, `SongCreditSection`, and `trackCreditsBrowsePrefix` for `MUSIC_PAGE_TYPE_TRACK_CREDITS` / `MPTC<videoId>`).

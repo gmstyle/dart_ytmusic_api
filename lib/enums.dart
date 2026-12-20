@@ -16,6 +16,7 @@ enum PageType {
 }
 
 const String feMusicHome = "FEmusic_home";
+const String feMusicExplore = "FEmusic_explore";
 const String feMusicCharts = "FEmusic_charts";
 const String feMusicMoodsAndGenres = "FEmusic_moods_and_genres";
 const String feMusicMoodsAndGenresCategory =

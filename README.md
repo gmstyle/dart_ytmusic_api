@@ -116,6 +116,7 @@ The following methods are available in the `YTMusic` class:
 **Home Section**
 
 - `getHome({params?, browseId?})`: Retrieves the home page with mood chips and sections.
+- `getExplore()`: Retrieves the Explore hub (`FEmusic_explore`) with `newReleases`, `newVideos`, `trending` (plus `trendingTitle` / `trendingPlaylistId`), and `moods` in a single request (`ExploreResult`).
 - `getHomeSections()`: Deprecated — use `getHome()`.
 
 **Explore**

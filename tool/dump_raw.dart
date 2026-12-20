@@ -16,6 +16,7 @@
 //   dart run tool/dump_raw.dart suggestions "faded"
 //   dart run tool/dump_raw.dart charts [US|ZZ|...]
 //   dart run tool/dump_raw.dart moods
+//   dart run tool/dump_raw.dart explore
 //   dart run tool/dump_raw.dart new-releases
 //   dart run tool/dump_raw.dart lyrics dQw4w9WgXcQ
 //   dart run tool/dump_raw.dart timed-lyrics dQw4w9WgXcQ
@@ -180,7 +181,7 @@ void main(List<String> args) async {
     print(
       'Usage: dart run tool/dump_raw.dart '
       '<config|search|search-filter|player|next|watch|browse|home|suggestions|'
-      'charts|moods|new-releases|lyrics|timed-lyrics|credits|related|account|library|'
+      'charts|moods|explore|new-releases|lyrics|timed-lyrics|credits|related|account|library|'
       'add-to-playlist|raw> [arg] [arg2] '
       '[--cookies-env VAR | --cookies-file PATH] [--gl CC] [--hl LANG] '
       '[--inspect] [--sanitize]',
@@ -268,6 +269,11 @@ void main(List<String> args) async {
         data = await yt.constructRequest(
           'browse',
           body: {'browseId': feMusicMoodsAndGenres},
+        );
+      case 'explore':
+        data = await yt.constructRequest(
+          'browse',
+          body: {'browseId': feMusicExplore},
         );
       case 'new-releases':
         data = await yt.constructRequest(

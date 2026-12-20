@@ -182,6 +182,11 @@ void main() {
           final playlistVideos = await yt.getPlaylistVideos(playlistId);
           expect(playlistVideos, isNotEmpty);
         }
+
+        final explore = await yt.getExplore();
+        expect(explore.newReleases, isNotEmpty);
+        expect(explore.trending, isNotEmpty);
+        expect(explore.moods, isNotEmpty);
       });
 
       test('podcast, episode, and user endpoints', () async {

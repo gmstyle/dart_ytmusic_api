@@ -1604,6 +1604,16 @@ class YTMusic {
     return ExploreParser.parseCharts(data, country: country);
   }
 
+  /// Aggregated Explore hub (`FEmusic_explore`): new releases, new music
+  /// videos, trending tracks, and quick moods & genres in a single request.
+  Future<ExploreResult> getExplore() async {
+    final data = await constructRequest(
+      'browse',
+      body: {'browseId': feMusicExplore},
+    );
+    return ExploreParser.parseExplore(data);
+  }
+
   /// Latest albums/singles and music videos from YouTube Music's New Releases page.
   Future<NewReleasesResult> getNewReleases() async {
     final data = await constructRequest(

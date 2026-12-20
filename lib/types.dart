@@ -915,6 +915,26 @@ class NewReleasesResult {
   NewReleasesResult({required this.albums, required this.videos});
 }
 
+/// Aggregated discovery payload from YouTube Music's Explore hub
+/// (`FEmusic_explore`).
+class ExploreResult {
+  final List<AlbumDetailed> newReleases;
+  final List<VideoDetailed> newVideos;
+  final List<SongDetailed> trending;
+  final String? trendingPlaylistId;
+  final String? trendingTitle;
+  final List<MoodCategory> moods;
+
+  const ExploreResult({
+    this.newReleases = const [],
+    this.newVideos = const [],
+    this.trending = const [],
+    this.trendingPlaylistId,
+    this.trendingTitle,
+    this.moods = const [],
+  });
+}
+
 /// Episode row on a podcast page (`musicMultiRowListItemRenderer`).
 class PodcastEpisode {
   final String videoId;
