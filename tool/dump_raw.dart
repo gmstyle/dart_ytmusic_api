@@ -19,6 +19,7 @@
 //   dart run tool/dump_raw.dart new-releases
 //   dart run tool/dump_raw.dart lyrics dQw4w9WgXcQ
 //   dart run tool/dump_raw.dart timed-lyrics dQw4w9WgXcQ
+//   dart run tool/dump_raw.dart credits fRyhqobl0sk
 //   dart run tool/dump_raw.dart related dQw4w9WgXcQ
 //   dart run tool/dump_raw.dart account --cookies-env YTM_COOKIES
 //   dart run tool/dump_raw.dart library [landing|playlists|songs|albums|artists|subscriptions|podcasts|history|FEmusic_*] --cookies-file tool/.cookies
@@ -38,6 +39,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dart_ytmusic_api/dart_ytmusic_api.dart';
+import 'package:http/http.dart' as http;
 
 import 'schema_inspector.dart';
 
@@ -178,7 +180,7 @@ void main(List<String> args) async {
     print(
       'Usage: dart run tool/dump_raw.dart '
       '<config|search|search-filter|player|next|watch|browse|home|suggestions|'
-      'charts|moods|new-releases|lyrics|timed-lyrics|related|account|library|'
+      'charts|moods|new-releases|lyrics|timed-lyrics|credits|related|account|library|'
       'add-to-playlist|raw> [arg] [arg2] '
       '[--cookies-env VAR | --cookies-file PATH] [--gl CC] [--hl LANG] '
       '[--inspect] [--sanitize]',
@@ -190,165 +192,188 @@ void main(List<String> args) async {
   final arg = opts.positional.length > 1 ? opts.positional[1] : null;
   final arg2 = opts.positional.length > 2 ? opts.positional[2] : null;
 
-  final yt = YTMusic.withClient();
-  await yt.initialize(cookies: opts.cookies, gl: opts.gl, hl: opts.hl);
+  final httpClient = http.Client();
+  try {
+    final yt = YTMusic.withClient(httpClient: httpClient);
+    await yt.initialize(cookies: opts.cookies, gl: opts.gl, hl: opts.hl);
 
-  if (endpoint == 'config') {
-    _printConfigSummary(yt);
-    return;
-  }
+    if (endpoint == 'config') {
+      _printConfigSummary(yt);
+      return;
+    }
 
-  dynamic data;
-  switch (endpoint) {
-    case 'search':
-      if (arg == null) throw ArgumentError('search requires a query');
-      data = await yt.constructRequest(
-        'search',
-        body: {'query': arg, 'params': null},
-      );
-    case 'search-filter':
-      if (arg == null || arg2 == null) {
-        throw ArgumentError(
-          'search-filter requires params and query, e.g. dart run tool/dump_raw.dart search-filter "Eg-..." "query"',
+    dynamic data;
+    switch (endpoint) {
+      case 'search':
+        if (arg == null) throw ArgumentError('search requires a query');
+        data = await yt.constructRequest(
+          'search',
+          body: {'query': arg, 'params': null},
         );
-      }
-      data = await yt.constructRequest(
-        'search',
-        body: {'query': arg2, 'params': arg},
-      );
-    case 'player':
-      if (arg == null) throw ArgumentError('player requires a videoId');
-      data = await yt.constructRequest('player', body: {'videoId': arg});
-    case 'next':
-      if (arg == null) throw ArgumentError('next requires a videoId');
-      data = await yt.constructRequest(
-        'next',
-        body: {'videoId': arg, 'playlistId': 'RDAMVM$arg', 'isAudioOnly': true},
-      );
-    case 'watch':
-      if (arg == null) throw ArgumentError('watch requires a videoId');
-      data = await yt.constructRequest(
-        'next',
-        body: {
-          'videoId': arg,
-          'playlistId': ?arg2,
-          'isAudioOnly': true,
-        },
-      );
-    case 'browse':
-      if (arg == null) throw ArgumentError('browse requires a browseId');
-      data = await yt.constructRequest('browse', body: {'browseId': arg});
-    case 'home':
-      data = await yt.constructRequest(
-        'browse',
-        body: {'browseId': feMusicHome},
-      );
-    case 'suggestions':
-      if (arg == null) throw ArgumentError('suggestions requires a query');
-      data = await yt.constructRequest(
-        'music/get_search_suggestions',
-        body: {'input': arg},
-      );
-    case 'charts':
-      final country = arg ?? 'ZZ';
-      data = await yt.constructRequest(
-        'browse',
-        body: {
-          'browseId': feMusicCharts,
-          'formData': {
-            'selectedValues': [country],
+      case 'search-filter':
+        if (arg == null || arg2 == null) {
+          throw ArgumentError(
+            'search-filter requires params and query, e.g. dart run tool/dump_raw.dart search-filter "Eg-..." "query"',
+          );
+        }
+        data = await yt.constructRequest(
+          'search',
+          body: {'query': arg2, 'params': arg},
+        );
+      case 'player':
+        if (arg == null) throw ArgumentError('player requires a videoId');
+        data = await yt.constructRequest('player', body: {'videoId': arg});
+      case 'next':
+        if (arg == null) throw ArgumentError('next requires a videoId');
+        data = await yt.constructRequest(
+          'next',
+          body: {
+            'videoId': arg,
+            'playlistId': 'RDAMVM$arg',
+            'isAudioOnly': true,
           },
-        },
-      );
-    case 'moods':
-      data = await yt.constructRequest(
-        'browse',
-        body: {'browseId': feMusicMoodsAndGenres},
-      );
-    case 'new-releases':
-      data = await yt.constructRequest(
-        'browse',
-        body: {'browseId': feMusicNewReleases},
-      );
-    case 'lyrics':
-      if (arg == null) throw ArgumentError('lyrics requires a videoId');
-      final browseId = await _findWatchTabBrowseId(
-        yt,
-        arg,
-        'MUSIC_PAGE_TYPE_TRACK_LYRICS',
-      );
-      if (browseId == null) throw StateError('No lyrics tab for $arg');
-      data = await yt.constructRequest('browse', body: {'browseId': browseId});
-    case 'timed-lyrics':
-      if (arg == null) throw ArgumentError('timed-lyrics requires a videoId');
-      final browseId = await _findWatchTabBrowseId(
-        yt,
-        arg,
-        'MUSIC_PAGE_TYPE_TRACK_LYRICS',
-      );
-      if (browseId == null) throw StateError('No lyrics tab for $arg');
-      data = await yt.constructRequest(
-        'browse',
-        body: {'browseId': browseId},
-        options: ClientRequestOptions(
-          clientName: androidClientName,
-          clientVersion: androidClientVersion,
-        ),
-      );
-    case 'related':
-      if (arg == null) throw ArgumentError('related requires a videoId');
-      final browseId = await _findWatchTabBrowseId(
-        yt,
-        arg,
-        'MUSIC_PAGE_TYPE_TRACK_RELATED',
-      );
-      if (browseId == null) throw StateError('No related tab for $arg');
-      data = await yt.constructRequest('browse', body: {'browseId': browseId});
-    case 'account':
-      data = await yt.constructRequest('account/account_menu');
-    case 'library':
-      final browseId = arg == null
-          ? feMusicLibraryLanding
-          : (_librarySectionBrowseIds[arg] ?? arg);
-      data = await yt.constructRequest('browse', body: {'browseId': browseId});
-    case 'add-to-playlist':
-      if (arg == null) {
-        throw ArgumentError('add-to-playlist requires a videoId');
-      }
-      data = await yt.constructRequest(
-        'playlist/get_add_to_playlist',
-        body: {
-          'videoIds': [arg],
-          'excludeWatchLater': true,
-        },
-      );
-    case 'raw':
-      if (arg == null || arg2 == null) {
-        throw ArgumentError(
-          "raw requires an endpoint and JSON body, e.g. dart run tool/dump_raw.dart raw browse '{\"browseId\":\"FEmusic_explore\"}'",
         );
-      }
-      final decoded = jsonDecode(arg2);
-      if (decoded is! Map<String, dynamic>) {
-        throw ArgumentError('raw JSON body must be an object');
-      }
-      data = await yt.constructRequest(arg, body: decoded);
-    default:
-      throw ArgumentError('Unknown endpoint: $endpoint');
-  }
+      case 'watch':
+        if (arg == null) throw ArgumentError('watch requires a videoId');
+        data = await yt.constructRequest(
+          'next',
+          body: {'videoId': arg, 'playlistId': ?arg2, 'isAudioOnly': true},
+        );
+      case 'browse':
+        if (arg == null) throw ArgumentError('browse requires a browseId');
+        data = await yt.constructRequest('browse', body: {'browseId': arg});
+      case 'home':
+        data = await yt.constructRequest(
+          'browse',
+          body: {'browseId': feMusicHome},
+        );
+      case 'suggestions':
+        if (arg == null) throw ArgumentError('suggestions requires a query');
+        data = await yt.constructRequest(
+          'music/get_search_suggestions',
+          body: {'input': arg},
+        );
+      case 'charts':
+        final country = arg ?? 'ZZ';
+        data = await yt.constructRequest(
+          'browse',
+          body: {
+            'browseId': feMusicCharts,
+            'formData': {
+              'selectedValues': [country],
+            },
+          },
+        );
+      case 'moods':
+        data = await yt.constructRequest(
+          'browse',
+          body: {'browseId': feMusicMoodsAndGenres},
+        );
+      case 'new-releases':
+        data = await yt.constructRequest(
+          'browse',
+          body: {'browseId': feMusicNewReleases},
+        );
+      case 'lyrics':
+        if (arg == null) throw ArgumentError('lyrics requires a videoId');
+        final browseId = await _findWatchTabBrowseId(
+          yt,
+          arg,
+          'MUSIC_PAGE_TYPE_TRACK_LYRICS',
+        );
+        if (browseId == null) throw StateError('No lyrics tab for $arg');
+        data = await yt.constructRequest(
+          'browse',
+          body: {'browseId': browseId},
+        );
+      case 'timed-lyrics':
+        if (arg == null) throw ArgumentError('timed-lyrics requires a videoId');
+        final browseId = await _findWatchTabBrowseId(
+          yt,
+          arg,
+          'MUSIC_PAGE_TYPE_TRACK_LYRICS',
+        );
+        if (browseId == null) throw StateError('No lyrics tab for $arg');
+        data = await yt.constructRequest(
+          'browse',
+          body: {'browseId': browseId},
+          options: ClientRequestOptions(
+            clientName: androidClientName,
+            clientVersion: androidClientVersion,
+          ),
+        );
+      case 'credits':
+        if (arg == null) throw ArgumentError('credits requires a videoId');
+        final cleanId = arg.startsWith(trackCreditsBrowsePrefix)
+            ? arg.substring(trackCreditsBrowsePrefix.length)
+            : arg;
+        data = await yt.constructRequest(
+          'browse',
+          body: {'browseId': '$trackCreditsBrowsePrefix$cleanId'},
+        );
+      case 'related':
+        if (arg == null) throw ArgumentError('related requires a videoId');
+        final browseId = await _findWatchTabBrowseId(
+          yt,
+          arg,
+          'MUSIC_PAGE_TYPE_TRACK_RELATED',
+        );
+        if (browseId == null) throw StateError('No related tab for $arg');
+        data = await yt.constructRequest(
+          'browse',
+          body: {'browseId': browseId},
+        );
+      case 'account':
+        data = await yt.constructRequest('account/account_menu');
+      case 'library':
+        final browseId = arg == null
+            ? feMusicLibraryLanding
+            : (_librarySectionBrowseIds[arg] ?? arg);
+        data = await yt.constructRequest(
+          'browse',
+          body: {'browseId': browseId},
+        );
+      case 'add-to-playlist':
+        if (arg == null) {
+          throw ArgumentError('add-to-playlist requires a videoId');
+        }
+        data = await yt.constructRequest(
+          'playlist/get_add_to_playlist',
+          body: {
+            'videoIds': [arg],
+            'excludeWatchLater': true,
+          },
+        );
+      case 'raw':
+        if (arg == null || arg2 == null) {
+          throw ArgumentError(
+            "raw requires an endpoint and JSON body, e.g. dart run tool/dump_raw.dart raw browse '{\"browseId\":\"FEmusic_explore\"}'",
+          );
+        }
+        final decoded = jsonDecode(arg2);
+        if (decoded is! Map<String, dynamic>) {
+          throw ArgumentError('raw JSON body must be an object');
+        }
+        data = await yt.constructRequest(arg, body: decoded);
+      default:
+        throw ArgumentError('Unknown endpoint: $endpoint');
+    }
 
-  if (opts.inspect) {
-    print(inspectInnertubeSchema(data).formatSummary());
-  }
+    if (opts.inspect) {
+      print(inspectInnertubeSchema(data).formatSummary());
+    }
 
-  final output = opts.sanitize ? sanitizeInnertubeJson(data) : data;
-  final suffix = switch (endpoint) {
-    'search-filter' => '${arg}_${arg2 ?? 'raw'}',
-    'watch' => arg2 == null ? (arg ?? 'raw') : '${arg}_$arg2',
-    'charts' => arg ?? 'ZZ',
-    'library' => arg ?? 'landing',
-    'raw' => arg ?? 'raw',
-    _ => arg ?? 'raw',
-  };
-  await _writeJson('${endpoint}_$suffix', output, sanitized: opts.sanitize);
+    final output = opts.sanitize ? sanitizeInnertubeJson(data) : data;
+    final suffix = switch (endpoint) {
+      'search-filter' => '${arg}_${arg2 ?? 'raw'}',
+      'watch' => arg2 == null ? (arg ?? 'raw') : '${arg}_$arg2',
+      'charts' => arg ?? 'ZZ',
+      'library' => arg ?? 'landing',
+      'raw' => arg ?? 'raw',
+      _ => arg ?? 'raw',
+    };
+    await _writeJson('${endpoint}_$suffix', output, sanitized: opts.sanitize);
+  } finally {
+    httpClient.close();
+  }
 }

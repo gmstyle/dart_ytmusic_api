@@ -116,6 +116,10 @@ void main() {
           expect(timedLyrics.timedLyricsData, isA<List<TimedLyricsData>>());
         }
 
+        final credits = await yt.getSongCredits(sampleVideoId);
+        expect(credits, isNotNull);
+        expect(credits!.title, isNotEmpty);
+
         final upNexts = await yt.getUpNexts(sampleVideoId);
         expect(upNexts, isNotEmpty);
 

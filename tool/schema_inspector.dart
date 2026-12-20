@@ -33,6 +33,7 @@ const Set<String> knownPageTypes = {
   'MUSIC_PAGE_TYPE_USER_CHANNEL',
   'MUSIC_PAGE_TYPE_TRACK_LYRICS',
   'MUSIC_PAGE_TYPE_TRACK_RELATED',
+  'MUSIC_PAGE_TYPE_TRACK_CREDITS',
   'MUSIC_PAGE_TYPE_LIBRARY_CONTENT_LANDING_PAGE',
 };
 
@@ -96,6 +97,26 @@ const Set<String> knownRenderers = {
   'musicSideAlignedItemRenderer',
   'continuationItemRenderer',
   'addToPlaylistRenderer',
+  'dismissableDialogRenderer',
+  'dismissableDialogContentSectionRenderer',
+  'elementRenderer',
+  'gridHeaderRenderer',
+  'menuServiceItemDownloadRenderer',
+  'modalWithTitleAndButtonRenderer',
+  'musicCustomIndexColumnRenderer',
+  'musicHeaderRenderer',
+  'musicItemThumbnailOverlayRenderer',
+  'musicMenuItemDividerRenderer',
+  'musicMenuTitleRenderer',
+  'musicMultiSelectMenuItemRenderer',
+  'musicMultiSelectMenuRenderer',
+  'musicPlayButtonRenderer',
+  'musicShelfDividerRenderer',
+  'musicSortFilterButtonRenderer',
+  'musicThumbnailRenderer',
+  'notificationActionRenderer',
+  'notificationTextRenderer',
+  'thumbnailRenderer',
 };
 
 const Set<String> _droppedKeys = {

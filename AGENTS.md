@@ -35,7 +35,7 @@ New comments in English.
 - **Config** is scraped from `ytcfg.set({...})` in the homepage HTML, with hardcoded fallbacks. `SOCS=CAI` is set in `initialize()` to skip the Google consent gate. Large bodies are decoded with `Isolate.run`.
 - **Authenticated sessions** send `Authorization: SAPISIDHASH` (plus `SAPISID1PHASH` / `SAPISID3PHASH`, with `_u` when `USER_SESSION_ID` is present in `ytcfg`), `X-Youtube-Bootstrap-Logged-In: true`, `X-Goog-AuthUser` / `X-Goog-PageId`, and `context.user.onBehalfOfUser` (from `DATASYNC_ID`). `applyAuthCookies` mirrors session cookies across `www`, `music`, and `m.youtube.com` and forces `SOCS=CAI`. `getAccountInfo` parses `activeAccountHeaderRenderer` from `account/account_menu` into `AccountInfo`.
 - **`getTimedLyrics`** overrides the client with `androidClientName` / `androidClientVersion` (`lib/enums.dart`). A malformed body returns `null`.
-- **Browse id prefixes are idempotent.** Strip then re-add: playlists `VL`, podcasts `MPSP`, episodes `MPED` (channel subscriptions also strip `MPLA`). `RDAMVM…` song radios have no browse shelf — load them with `getWatchPlaylist`, not `browse`.
+- **Browse id prefixes are idempotent.** Strip then re-add: playlists `VL`, podcasts `MPSP`, episodes `MPED`, track credits `MPTC` (channel subscriptions also strip `MPLA`). `RDAMVM…` song radios have no browse shelf — load them with `getWatchPlaylist`, not `browse`.
 - **`getPlaylist` / `getPodcast`** default `limit` is 100 and follow continuations (`extractShelfContinuation` scopes playlist continuations to `musicPlaylistShelfRenderer` so outer suggestion shelves are ignored). `getPlaylistVideos` is the uncapped track list.
 - **Continuations are not one shape.** Search and playlist shelves: `continuation` may be a `String` or a `List` (take the first string). Artist album/single grids: `longestContinuationToken` (longest string; ignore maps) and `shouldFollowContinuationToken` (stop on empty or repeated token), capped at 10 pages, deduped by `albumId`.
 - **Greyed-out rows** (`MUSIC_ITEM_RENDERER_DISPLAY_POLICY_GREY_OUT` → `isPlayable: false`) still have a title, but often lack `musicVideoType` and artist browse endpoints. Playlist rows keep `playlistItemData.videoId` and optional `setVideoId`. Unavailable album tracks are resolved with `resolvePlayableVideoId` (watch-page `rel=canonical`); the playable id replaces `videoId`, the catalog id goes to `originalVideoId`.
@@ -54,6 +54,7 @@ New comments in English.
 | `lib/enums.dart` | `PageType`, browse ids (`FEmusic_*`), search `params`, `LikeStatus`, `PlaylistPrivacy`, Android client |
 | `lib/dart_ytmusic_api.dart` | Public exports |
 | `lib/parsers/library_parser.dart` | Signed-in library pages, chips/sorts, `PlaylistAddTarget` parsing |
+| `lib/parsers/credits_parser.dart` | Track credits dialog (`MPTC<videoId>` / `MUSIC_PAGE_TYPE_TRACK_CREDITS`) |
 | `lib/parsers/search_parser.dart` | Search type routing (`Song`, `Video`, `Artist`, `EP`, `Single`, `Album`, `Playlist`, `Podcast(s)`, `Episode(s)`, `Profile`, plus podcast/profile `pageType` fallbacks) |
 | `lib/parsers/parser.dart` | Duration, counts, home-section item routing |
 | `lib/utils/filters.dart` | `isTitle` / `isArtist` / `isAlbum` / `isDuration` / grey-out / explicit / `parseHeaderSavedState` / `parseLikeStatus` |

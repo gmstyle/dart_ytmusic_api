@@ -12,6 +12,7 @@ export './utils/sapisid.dart';
 export './utils/auth_cookies.dart';
 export './parsers/album_parser.dart';
 export './parsers/artist_parser.dart';
+export './parsers/credits_parser.dart';
 export './parsers/parser.dart';
 export './parsers/playlist_parser.dart';
 export './parsers/search_parser.dart';

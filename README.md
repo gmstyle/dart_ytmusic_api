@@ -85,6 +85,7 @@ The following methods are available in the `YTMusic` class:
 - `getVideo(videoId: String)`: Retrieves detailed information about a video given its video ID.
 - `getLyrics(videoId: String)`: Retrieves the lyrics of a song given its video ID.
 - `getTimedLyrics(String videoId)`: Retrieves the timed lyrics (lyrics synchronized with audio playback times) for a song given its video ID.
+- `getSongCredits(String videoId)`: Retrieves track credits (`MUSIC_PAGE_TYPE_TRACK_CREDITS` / `MPTC<videoId>`) such as performer, writers, producers, and label/provider when available.
 - `getUpNexts(String videoId)`: Retrieves a list of suggested up next songs for a given video ID.
 - `getWatchPlaylist({videoId, playlistId, radio, shuffle})`: Retrieves the watch queue playlist.
 - `getSongRelated(String browseId)`: Retrieves related content for a track.
@@ -153,6 +154,7 @@ The following methods are available in the `YTMusic` class:
 - **`likeStatus` / `isSubscribed` / `isSaved` / `isEditable`**: `SongFull.likeStatus` (`LikeStatus?`), `ArtistFull.isSubscribed` (`bool?`), `AlbumFull.isSaved` (`bool?`), `PlaylistFull.isSaved` (`bool?`), and `PlaylistFull.isEditable` (`bool`) expose signed-in user library state when returned by YouTube Music.
 - **`LibraryPageResult` / `LibraryFilterChip` / `LibrarySortOption` / `PlaylistAddTarget`**: Returned by `getLibraryPage` and `getAddToPlaylistTargets` for signed-in library browsing and playlist management.
 - **`AccountInfo`**: Returned by `getAccountInfo()` (and `AccountInfo.fromAccountMenu` / `fromMap` / `toMap`) with `name`, `email`, `channelHandle`, and `photoUrl`.
+- **`SongCredits` / `SongCreditSection`**: Returned by `getSongCredits(videoId)` with `videoId`, `title`, `dialogTitle`, `artists`, `thumbnails`, `year`, `musicVideoType`, `description`, `sections`, and `hasCredits`. Section titles are localized by YouTube Music according to the session `hl`.
 
 ## Testing & Maintenance
 

@@ -5,6 +5,7 @@ import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dart_ytmusic_api/enums.dart';
 import 'package:dart_ytmusic_api/parsers/album_parser.dart';
 import 'package:dart_ytmusic_api/parsers/artist_parser.dart';
+import 'package:dart_ytmusic_api/parsers/credits_parser.dart';
 import 'package:dart_ytmusic_api/parsers/explore_parser.dart';
 import 'package:dart_ytmusic_api/parsers/library_parser.dart';
 import 'package:dart_ytmusic_api/parsers/parser.dart';
@@ -128,7 +129,7 @@ class YTMusic {
       'INNERTUBE_API_VERSION': 'v1',
       'INNERTUBE_CLIENT_NAME': 'WEB_REMIX',
       'INNERTUBE_CONTEXT_CLIENT_NAME': '67',
-      'INNERTUBE_CLIENT_VERSION': '1.20260707.12.00',
+      'INNERTUBE_CLIENT_VERSION': '1.20261213.16.00',
       'INNERTUBE_API_KEY': '',
       'VISITOR_DATA': '',
       'USER_SESSION_ID': '',
@@ -1048,6 +1049,23 @@ class YTMusic {
     }
 
     return TimedLyricsRes.fromMap(timedLyrics);
+  }
+
+  /// Retrieves song credits (`MUSIC_PAGE_TYPE_TRACK_CREDITS`) for [videoId].
+  ///
+  /// Accepts either a raw 11-character video id or an `MPTC`-prefixed browse id.
+  /// Returns `null` when YouTube Music does not return a credits dialog.
+  Future<SongCredits?> getSongCredits(String videoId) async {
+    final cleanId = videoId.startsWith(trackCreditsBrowsePrefix)
+        ? videoId.substring(trackCreditsBrowsePrefix.length)
+        : videoId;
+    _validateVideoId(cleanId);
+
+    final data = await constructRequest(
+      'browse',
+      body: {'browseId': '$trackCreditsBrowsePrefix$cleanId'},
+    );
+    return CreditsParser.parse(data, cleanId);
   }
 
   /// Retrieves detailed information about an artist given its artist ID.

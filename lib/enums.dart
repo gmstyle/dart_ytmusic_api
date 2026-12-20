@@ -56,3 +56,7 @@ const String searchParamsPlaylists =
 const String searchParamsPodcasts = 'EgWKAQJQAWoMEA4QChADEAQQCRAF';
 const String searchParamsEpisodes = 'EgWKAQJIAWoMEA4QChADEAQQCRAF';
 const String searchParamsProfiles = 'EgWKAQJYAWoMEA4QChADEAQQCRAF';
+
+/// Browse ID prefix for YouTube Music track credits dialogs
+/// (`MUSIC_PAGE_TYPE_TRACK_CREDITS`).
+const String trackCreditsBrowsePrefix = 'MPTC';

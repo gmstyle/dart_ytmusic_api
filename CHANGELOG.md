@@ -1,3 +1,8 @@
+## Unreleased
+
+**New Features**
+- Added track credits support (`YTMusic.getSongCredits`, `CreditsParser`, `SongCredits`, `SongCreditSection`, and `trackCreditsBrowsePrefix` for `MUSIC_PAGE_TYPE_TRACK_CREDITS` / `MPTC<videoId>`).
+
 ## 1.10.0
 
 **New Features**

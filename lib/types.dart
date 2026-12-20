@@ -1491,3 +1491,90 @@ class PlaylistAddTarget {
     );
   }
 }
+
+/// One labelled section of YouTube Music song credits (e.g. `Written by`,
+/// `Produced by`, `Music metadata provided by`). Titles are localized by
+/// YouTube Music according to the session `hl`.
+class SongCreditSection {
+  final String title;
+  final List<String> entries;
+
+  const SongCreditSection({required this.title, required this.entries});
+
+  factory SongCreditSection.fromMap(Map<String, dynamic> map) {
+    return SongCreditSection(
+      title: (map['title'] as String?) ?? '',
+      entries: (map['entries'] as List<dynamic>? ?? const [])
+          .whereType<String>()
+          .toList(),
+    );
+  }
+
+  Map<String, dynamic> toMap() => {'title': title, 'entries': entries};
+}
+
+/// Track credits returned by YouTube Music's `MUSIC_PAGE_TYPE_TRACK_CREDITS`
+/// (`MPTC<videoId>`) dialog.
+class SongCredits with HasArtists {
+  final String videoId;
+  final String title;
+  final String? dialogTitle;
+  @override
+  final List<ArtistBasic> artists;
+  final List<ThumbnailFull> thumbnails;
+  final int? year;
+  final String? musicVideoType;
+  final String? description;
+  final List<SongCreditSection> sections;
+
+  SongCredits({
+    required this.videoId,
+    required this.title,
+    this.dialogTitle,
+    required this.artists,
+    this.thumbnails = const [],
+    this.year,
+    this.musicVideoType,
+    this.description,
+    this.sections = const [],
+  });
+
+  /// Whether YouTube Music returned at least one credit section.
+  bool get hasCredits => sections.isNotEmpty;
+
+  factory SongCredits.fromMap(Map<String, dynamic> map) {
+    return SongCredits(
+      videoId: (map['videoId'] as String?) ?? '',
+      title: (map['title'] as String?) ?? '',
+      dialogTitle: map['dialogTitle'] as String?,
+      artists: artistsFromMap(map),
+      thumbnails: (map['thumbnails'] as List<dynamic>? ?? const [])
+          .whereType<Map>()
+          .map((e) => ThumbnailFull.fromMap(Map<String, dynamic>.from(e)))
+          .toList(),
+      year: map['year'] as int?,
+      musicVideoType: map['musicVideoType'] as String?,
+      description: map['description'] as String?,
+      sections: (map['sections'] as List<dynamic>? ?? const [])
+          .whereType<Map>()
+          .map((e) => SongCreditSection.fromMap(Map<String, dynamic>.from(e)))
+          .toList(),
+    );
+  }
+
+  Map<String, dynamic> toMap() => {
+    'videoId': videoId,
+    'title': title,
+    if (dialogTitle != null) 'dialogTitle': dialogTitle,
+    'artists': artists
+        .map((a) => {'artistId': a.artistId, 'name': a.name})
+        .toList(),
+    'thumbnails': thumbnails
+        .map((t) => {'url': t.url, 'width': t.width, 'height': t.height})
+        .toList(),
+    if (year != null) 'year': year,
+    if (musicVideoType != null) 'musicVideoType': musicVideoType,
+    if (description != null) 'description': description,
+    'sections': sections.map((s) => s.toMap()).toList(),
+  };
+}
