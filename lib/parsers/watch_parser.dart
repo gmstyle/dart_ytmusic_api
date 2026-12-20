@@ -5,8 +5,67 @@ import 'package:dart_ytmusic_api/utils/filters.dart';
 import 'package:dart_ytmusic_api/utils/traverse.dart';
 
 class WatchParser {
+  static dynamic _musicQueueRenderer(dynamic nextData) {
+    return nextData?['contents']?['singleColumnMusicWatchNextResultsRenderer']?['tabbedRenderer']?['watchNextTabbedResultsRenderer']?['tabs']?[0]?['tabRenderer']?['content']?['musicQueueRenderer'];
+  }
+
   static dynamic playlistPanelContents(dynamic nextData) {
-    return nextData?['contents']?['singleColumnMusicWatchNextResultsRenderer']?['tabbedRenderer']?['watchNextTabbedResultsRenderer']?['tabs']?[0]?['tabRenderer']?['content']?['musicQueueRenderer']?['content']?['playlistPanelRenderer'];
+    return _musicQueueRenderer(nextData)?['content']?['playlistPanelRenderer'];
+  }
+
+  /// Extracts radio / queue tuner chips strictly from
+  /// `musicQueueRenderer.subHeaderChipCloud.chipCloudRenderer.chips`,
+  /// ignoring header action chips such as `Save`.
+  static List<WatchQueueChip> parseQueueChips(dynamic nextData) {
+    final rawChips = _musicQueueRenderer(
+      nextData,
+    )?['subHeaderChipCloud']?['chipCloudRenderer']?['chips'];
+    if (rawChips is! List) return const [];
+
+    final chips = <WatchQueueChip>[];
+    for (final entry in rawChips) {
+      final renderer = entry is Map ? entry['chipCloudChipRenderer'] : null;
+      if (renderer is! Map) continue;
+
+      final runs = renderer['text'] is Map
+          ? (renderer['text'] as Map)['runs']
+          : null;
+      final titleBuf = StringBuffer();
+      if (runs is List) {
+        for (final run in runs) {
+          if (run is Map && run['text'] is String) {
+            titleBuf.write(run['text'] as String);
+          }
+        }
+      }
+      final title = titleBuf.toString().trim();
+      if (title.isEmpty) continue;
+
+      final nav = renderer['navigationEndpoint'];
+      final watchEndpoint =
+          nav?['queueUpdateCommand']?['fetchContentsCommand']?['watchEndpoint'] ??
+          nav?['watchEndpoint'];
+      if (watchEndpoint is! Map) continue;
+
+      final playlistId = watchEndpoint['playlistId'] as String?;
+      final params = watchEndpoint['params'] as String?;
+      if ((playlistId == null || playlistId.isEmpty) &&
+          (params == null || params.isEmpty)) {
+        continue;
+      }
+
+      chips.add(
+        WatchQueueChip(
+          title: title,
+          playlistId: playlistId,
+          params: params,
+          isSelected: renderer['isSelected'] == true,
+          uniqueId: renderer['uniqueId'] as String?,
+        ),
+      );
+    }
+
+    return chips;
   }
 
   static Map<String, String> tabBrowseIds(dynamic nextData) {

@@ -58,6 +58,10 @@ void main() {
         final suggestions = await yt.getSearchSuggestions('daft punk');
         expect(suggestions, isNotEmpty);
 
+        final richSuggestions = await yt.getRichSearchSuggestions('daft punk');
+        expect(richSuggestions.queries, isNotEmpty);
+        expect(richSuggestions.items, isNotEmpty);
+
         final all = await yt.search('daft punk', limit: 10);
         expect(all, isNotEmpty);
 
@@ -125,6 +129,18 @@ void main() {
 
         final watch = await yt.getWatchPlaylist(videoId: sampleVideoId);
         expect(watch.tracks, isNotEmpty);
+
+        final tuneChip = watch.chips
+            .where((c) => !c.isSelected && c.params != null)
+            .firstOrNull;
+        if (tuneChip != null) {
+          final tuned = await yt.getWatchPlaylist(
+            videoId: sampleVideoId,
+            playlistId: tuneChip.playlistId,
+            params: tuneChip.params,
+          );
+          expect(tuned.tracks, isNotEmpty);
+        }
 
         if (watch.relatedBrowseId != null) {
           final related = await yt.getSongRelated(watch.relatedBrowseId!);

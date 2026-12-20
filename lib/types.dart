@@ -1196,17 +1196,55 @@ class WatchTrack with HasArtists {
   }) : artists = coalesceArtists(artists: artists, artist: artist);
 }
 
+/// A radio / queue tuner chip shown above the Up Next watch queue
+/// (e.g. `All`, `Popular`, `Discover`, `Deep cuts`).
+class WatchQueueChip {
+  final String title;
+  final String? playlistId;
+  final String? params;
+  final bool isSelected;
+  final String? uniqueId;
+
+  const WatchQueueChip({
+    required this.title,
+    this.playlistId,
+    this.params,
+    this.isSelected = false,
+    this.uniqueId,
+  });
+
+  factory WatchQueueChip.fromMap(Map<String, dynamic> map) {
+    return WatchQueueChip(
+      title: (map['title'] as String?) ?? '',
+      playlistId: map['playlistId'] as String?,
+      params: map['params'] as String?,
+      isSelected: (map['isSelected'] as bool?) ?? false,
+      uniqueId: map['uniqueId'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toMap() => {
+    'title': title,
+    if (playlistId != null) 'playlistId': playlistId,
+    if (params != null) 'params': params,
+    'isSelected': isSelected,
+    if (uniqueId != null) 'uniqueId': uniqueId,
+  };
+}
+
 class WatchPlaylistResult {
   final List<WatchTrack> tracks;
   final String? playlistId;
   final String? lyricsBrowseId;
   final String? relatedBrowseId;
+  final List<WatchQueueChip> chips;
 
   WatchPlaylistResult({
     required this.tracks,
     this.playlistId,
     this.lyricsBrowseId,
     this.relatedBrowseId,
+    this.chips = const [],
   });
 }
 
@@ -1577,4 +1615,18 @@ class SongCredits with HasArtists {
     if (description != null) 'description': description,
     'sections': sections.map((s) => s.toMap()).toList(),
   };
+}
+
+/// Combined text queries and rich catalog items returned by
+/// `music/get_search_suggestions`.
+class SearchSuggestionsResult {
+  final List<String> queries;
+  final List<SearchResult> items;
+
+  const SearchSuggestionsResult({
+    this.queries = const [],
+    this.items = const [],
+  });
+
+  bool get hasItems => items.isNotEmpty;
 }

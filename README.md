@@ -69,6 +69,7 @@ The following methods are available in the `YTMusic` class:
 **Search**
 
 - `getSearchSuggestions(query: String)`: Retrieves search suggestions for a given query.
+- `getRichSearchSuggestions(query: String)`: Retrieves both text query suggestions and rich catalog items (artists, songs, videos, albums, playlists) in a `SearchSuggestionsResult`.
 - `search(query: String, {limit})`: Performs a general search for music with the given query.
 - `searchSongs(query: String, {limit})`: Performs a search specifically for songs.
 - `searchVideos(query: String, {limit})`: Performs a search specifically for videos.
@@ -126,7 +127,7 @@ The following methods are available in the `YTMusic` class:
 
 **Watch**
 
-- `getWatchPlaylist({videoId?, playlistId?, radio?, shuffle?})`: Full watch queue with lyrics/related browse ids.
+- `getWatchPlaylist({videoId?, playlistId?, radio?, shuffle?, params?})`: Full watch queue with lyrics/related browse ids and optional radio/queue tuner `chips`.
 - `getSongRelated(browseId)`: Related tab content for a track.
 
 **Library & Mutations (Signed-in)**
@@ -155,6 +156,8 @@ The following methods are available in the `YTMusic` class:
 - **`LibraryPageResult` / `LibraryFilterChip` / `LibrarySortOption` / `PlaylistAddTarget`**: Returned by `getLibraryPage` and `getAddToPlaylistTargets` for signed-in library browsing and playlist management.
 - **`AccountInfo`**: Returned by `getAccountInfo()` (and `AccountInfo.fromAccountMenu` / `fromMap` / `toMap`) with `name`, `email`, `channelHandle`, and `photoUrl`.
 - **`SongCredits` / `SongCreditSection`**: Returned by `getSongCredits(videoId)` with `videoId`, `title`, `dialogTitle`, `artists`, `thumbnails`, `year`, `musicVideoType`, `description`, `sections`, and `hasCredits`. Section titles are localized by YouTube Music according to the session `hl`.
+- **`SearchSuggestionsResult`**: Returned by `getRichSearchSuggestions(query)` with text `queries` (`List<String>`), rich catalog `items` (`List<SearchResult>`), and `hasItems`.
+- **`WatchQueueChip` / `WatchPlaylistResult.chips`**: Radio/queue tuner chips (`All`, `Popular`, `Discover`, `Deep cuts`, …) extracted from `musicQueueRenderer.subHeaderChipCloud`. Pass `playlistId` and `params` to `getWatchPlaylist` to tune the queue.
 
 ## Testing & Maintenance
 

@@ -590,6 +590,17 @@ class YTMusic {
     return traverseList(response, ["query"]).whereType<String>().toList();
   }
 
+  /// Retrieves both text queries and rich catalog items (artists, songs,
+  /// videos, albums, playlists) from `music/get_search_suggestions`.
+  Future<SearchSuggestionsResult> getRichSearchSuggestions(String query) async {
+    final response = await constructRequest(
+      "music/get_search_suggestions",
+      body: {"input": query},
+    );
+
+    return SearchParser.parseSuggestions(response);
+  }
+
   /// Performs a search for music with the given query and returns a list of search results.
   ///
   /// [limit] caps how many parsed items to return from the first page
@@ -871,11 +882,15 @@ class YTMusic {
   }
 
   /// Retrieves a watch playlist (queue) for a video and/or playlist.
+  ///
+  /// Pass [params] (and optionally [playlistId]) from a [WatchQueueChip] to
+  /// tune a radio/automix queue.
   Future<WatchPlaylistResult> getWatchPlaylist({
     String? videoId,
     String? playlistId,
     bool radio = false,
     bool shuffle = false,
+    String? params,
   }) async {
     if (videoId == null && playlistId == null) {
       throw Exception('You must provide either a videoId or a playlistId');
@@ -917,6 +932,9 @@ class YTMusic {
     if (radio) {
       body['params'] = 'wAEB';
     }
+    if (params != null && params.isNotEmpty) {
+      body['params'] = params;
+    }
 
     final data = await constructRequest('next', body: body);
     final panel = WatchParser.playlistPanelContents(data);
@@ -933,6 +951,7 @@ class YTMusic {
           WatchParser.playlistIdFromContents(contents),
       lyricsBrowseId: tabBrowseIds['MUSIC_PAGE_TYPE_TRACK_LYRICS'],
       relatedBrowseId: tabBrowseIds['MUSIC_PAGE_TYPE_TRACK_RELATED'],
+      chips: WatchParser.parseQueueChips(data),
     );
   }
 

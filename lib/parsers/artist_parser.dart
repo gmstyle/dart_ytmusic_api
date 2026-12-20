@@ -228,12 +228,24 @@ class ArtistParser {
       final runs = secondCol?['text']?['runs'] as List<dynamic>?;
       if (runs != null && runs.length > 2) {
         monthlyListeners = runs[2]['text'] as String?;
+      } else if (runs != null && runs.length == 1) {
+        final text = (runs[0]['text'] as String?)?.trim();
+        if (text != null && text.isNotEmpty && text != 'Artist') {
+          monthlyListeners = text;
+        }
       }
     }
 
     return ArtistDetailed(
       type: "ARTIST",
-      artistId: traverseString(item, ["browseId"]) ?? '',
+      artistId:
+          traverseString(item, [
+            "navigationEndpoint",
+            "browseEndpoint",
+            "browseId",
+          ]) ??
+          traverseString(item, ["browseId"]) ??
+          '',
       name: traverseString(title, ["text"]) ?? '',
       thumbnails: traverseList(item, [
         "thumbnails",
