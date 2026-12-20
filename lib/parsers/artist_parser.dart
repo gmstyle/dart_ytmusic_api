@@ -5,6 +5,18 @@ import 'package:dart_ytmusic_api/parsers/video_parser.dart';
 import 'package:dart_ytmusic_api/types.dart';
 import 'package:dart_ytmusic_api/utils/traverse.dart';
 
+enum _ArtistCarouselKind {
+  albums,
+  singles,
+  release,
+  videos,
+  livePerformances,
+  featuredOn,
+  playlistsByArtist,
+  similarArtists,
+  other,
+}
+
 class ArtistParser {
   static String? carouselTitle(dynamic carousel) {
     final header = carousel is Map ? carousel['header'] : null;
@@ -34,50 +46,146 @@ class ArtistParser {
     return null;
   }
 
-  static bool isAlbums(String title) {
-    final lower = title.toLowerCase();
-    return lower.contains('album');
+  static const String _albumsDiscographyParams = 'ggMIegYIARoCAQI%3D';
+  static const String _singlesDiscographyParams = 'ggMIegYIAhoCAQI%3D';
+
+  static Map<String, dynamic>? _itemRenderer(dynamic item) {
+    if (item is! Map) return null;
+    final nested =
+        item['musicTwoRowItemRenderer'] ??
+        item['musicResponsiveListItemRenderer'];
+    if (nested is Map) return Map<String, dynamic>.from(nested);
+    return Map<String, dynamic>.from(item);
   }
 
-  static bool isSingles(String title) {
-    final lower = title.toLowerCase();
-    return lower.contains('single') ||
-        lower == 'eps' ||
-        (lower.contains('ep') &&
-            !lower.contains('featured') &&
-            !lower.contains('album'));
+  static Map<String, dynamic>? _firstItemRenderer(dynamic carousel) {
+    final contents = parseCarouselContents(carousel);
+    if (contents.isEmpty) return null;
+    return _itemRenderer(contents.first);
   }
 
-  static bool isVideos(String title) {
-    final lower = title.toLowerCase();
-    return lower.contains('video') || lower.contains('live performance');
+  static String? _browsePageType(Map browse) {
+    return traverseString(browse, [
+      'browseEndpointContextSupportedConfigs',
+      'browseEndpointContextMusicConfig',
+      'pageType',
+    ]);
   }
 
-  static bool isVideosOnly(String title) {
-    return isVideos(title) && !isLivePerformances(title);
+  static bool _paramsMatch(String? params, String expected) {
+    if (params == null) return false;
+    if (params == expected) return true;
+    try {
+      return Uri.decodeComponent(params) == Uri.decodeComponent(expected);
+    } catch (_) {
+      return false;
+    }
   }
 
-  static bool isLivePerformances(String title) {
-    final lower = title.toLowerCase();
-    return lower.contains('live performance') || lower == 'live';
+  static _ArtistCarouselKind _releaseKind(dynamic carousel) {
+    final params = parseCarouselMore(carousel)?.params;
+    if (_paramsMatch(params, _albumsDiscographyParams)) {
+      return _ArtistCarouselKind.albums;
+    }
+    if (_paramsMatch(params, _singlesDiscographyParams)) {
+      return _ArtistCarouselKind.singles;
+    }
+    // Albums cards show only the year; single/EP cards prepend their kind and a
+    // separator (`<kind> • <year>`), independent of the display language.
+    final renderer = _firstItemRenderer(carousel);
+    if (renderer != null) {
+      final subtitleRuns = traverseList(renderer, ['subtitle', 'runs']);
+      if (subtitleRuns.length > 1) return _ArtistCarouselKind.singles;
+      if (subtitleRuns.length == 1) return _ArtistCarouselKind.albums;
+    }
+    return _ArtistCarouselKind.release;
   }
 
-  static bool isPlaylistsByArtist(String title) {
-    final lower = title.toLowerCase();
-    return lower.contains('playlists by ');
+  /// Classifies an artist-page carousel from its item/renderer structure,
+  /// independent of the display language (`hl`).
+  static _ArtistCarouselKind _classifyCarousel(dynamic carousel) {
+    if (carousel is! Map) return _ArtistCarouselKind.other;
+    final renderer = _firstItemRenderer(carousel);
+    if (renderer == null) return _ArtistCarouselKind.other;
+
+    final navigation = renderer['navigationEndpoint'];
+    if (navigation is! Map) return _ArtistCarouselKind.other;
+
+    final watch = navigation['watchEndpoint'];
+    if (watch is Map) {
+      final playlistId = watch['playlistId'];
+      final hasPlaylistId = playlistId is String && playlistId.isNotEmpty;
+      final more = parseCarouselMore(carousel);
+      if (hasPlaylistId || more?.pageType == 'MUSIC_PAGE_TYPE_PLAYLIST') {
+        return _ArtistCarouselKind.videos;
+      }
+      return _ArtistCarouselKind.livePerformances;
+    }
+
+    final browse = navigation['browseEndpoint'];
+    if (browse is! Map) return _ArtistCarouselKind.other;
+    final pageType = _browsePageType(Map<String, dynamic>.from(browse));
+    switch (pageType) {
+      case 'MUSIC_PAGE_TYPE_ALBUM':
+        return _releaseKind(carousel);
+      case 'MUSIC_PAGE_TYPE_PLAYLIST':
+        final more = parseCarouselMore(carousel);
+        return more != null && more.browseId.isNotEmpty
+            ? _ArtistCarouselKind.playlistsByArtist
+            : _ArtistCarouselKind.featuredOn;
+      case 'MUSIC_PAGE_TYPE_ARTIST':
+      case 'MUSIC_PAGE_TYPE_USER_CHANNEL':
+        return _ArtistCarouselKind.similarArtists;
+    }
+    return _ArtistCarouselKind.other;
   }
 
-  static bool isFeatured(String title) {
-    final lower = title.toLowerCase();
-    return lower.contains('featured') || lower.contains('playlist');
+  static ({dynamic albums, dynamic singles}) _resolveReleaseCarousels(
+    List<dynamic> carousels,
+  ) {
+    final releaseCarousels = <dynamic>[];
+    dynamic albums;
+    dynamic singles;
+    for (final carousel in carousels) {
+      final kind = _classifyCarousel(carousel);
+      if (kind == _ArtistCarouselKind.albums) {
+        albums ??= carousel;
+        releaseCarousels.add(carousel);
+      } else if (kind == _ArtistCarouselKind.singles) {
+        singles ??= carousel;
+        releaseCarousels.add(carousel);
+      } else if (kind == _ArtistCarouselKind.release) {
+        releaseCarousels.add(carousel);
+      }
+    }
+    for (final carousel in releaseCarousels) {
+      if (identical(carousel, albums) || identical(carousel, singles)) {
+        continue;
+      }
+      if (albums == null) {
+        albums = carousel;
+      } else {
+        singles ??= carousel;
+      }
+    }
+    return (albums: albums, singles: singles);
   }
 
-  static bool isSimilar(String title) {
-    final lower = title.toLowerCase();
-    return lower.contains('fan') ||
-        lower.contains('similar') ||
-        lower.contains('also like') ||
-        lower.contains('related');
+  /// Resolves the artist Albums carousel without relying on its localized title.
+  static dynamic findAlbumsCarousel(List<dynamic> carousels) {
+    return _resolveReleaseCarousels(carousels).albums;
+  }
+
+  /// Resolves the artist Singles & EPs carousel without relying on its title.
+  static dynamic findSinglesCarousel(List<dynamic> carousels) {
+    return _resolveReleaseCarousels(carousels).singles;
+  }
+
+  /// Whether the carousel is the artist Videos or Live performances shelf.
+  static bool isVideosCarousel(dynamic carousel) {
+    final kind = _classifyCarousel(carousel);
+    return kind == _ArtistCarouselKind.videos ||
+        kind == _ArtistCarouselKind.livePerformances;
   }
 
   static List<dynamic> findAllCarousels(
@@ -99,17 +207,37 @@ class ArtistParser {
     );
 
     final carousels = traverseList(data, ["musicCarouselShelfRenderer"]);
-    final albumsCarousel = findCarousel(carousels, isAlbums);
-    final singlesCarousel = findCarousel(carousels, isSingles);
-    final videosCarousels = findAllCarousels(carousels, isVideos);
-    final videosOnlyCarousel = findCarousel(carousels, isVideosOnly);
-    final liveCarousel = findCarousel(carousels, isLivePerformances);
-    final featuredCarousels = findAllCarousels(carousels, isFeatured);
-    final playlistsByArtistCarousel = findCarousel(
-      carousels,
-      isPlaylistsByArtist,
-    );
-    final similarCarousel = findCarousel(carousels, isSimilar);
+    final releaseCarousels = _resolveReleaseCarousels(carousels);
+    final albumsCarousel = releaseCarousels.albums;
+    final singlesCarousel = releaseCarousels.singles;
+    final videosCarousels = <dynamic>[];
+    dynamic videosOnlyCarousel;
+    dynamic liveCarousel;
+    final featuredCarousels = <dynamic>[];
+    dynamic playlistsByArtistCarousel;
+    dynamic similarCarousel;
+    for (final carousel in carousels) {
+      switch (_classifyCarousel(carousel)) {
+        case _ArtistCarouselKind.videos:
+          videosCarousels.add(carousel);
+          videosOnlyCarousel ??= carousel;
+        case _ArtistCarouselKind.livePerformances:
+          videosCarousels.add(carousel);
+          liveCarousel ??= carousel;
+        case _ArtistCarouselKind.featuredOn:
+          featuredCarousels.add(carousel);
+        case _ArtistCarouselKind.playlistsByArtist:
+          featuredCarousels.add(carousel);
+          playlistsByArtistCarousel ??= carousel;
+        case _ArtistCarouselKind.similarArtists:
+          similarCarousel ??= carousel;
+        case _ArtistCarouselKind.albums:
+        case _ArtistCarouselKind.singles:
+        case _ArtistCarouselKind.release:
+        case _ArtistCarouselKind.other:
+          break;
+      }
+    }
 
     final allVideoContents = <dynamic>[];
     for (final c in videosCarousels) {

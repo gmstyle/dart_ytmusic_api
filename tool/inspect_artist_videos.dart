@@ -22,10 +22,9 @@ void main(List<String> args) async {
     body: {'browseId': artistId},
   );
   final carousels = traverseList(artistData, ['musicCarouselShelfRenderer']);
-  final videosCarousels = ArtistParser.findAllCarousels(
-    carousels,
-    ArtistParser.isVideos,
-  );
+  final videosCarousels = carousels
+      .where(ArtistParser.isVideosCarousel)
+      .toList();
   print('videos carousels: ${videosCarousels.length}');
   for (final c in videosCarousels) {
     print('  title: ${ArtistParser.carouselTitle(c)}');

@@ -66,15 +66,24 @@ class Parser {
     final headerTitle = data["header"]?["title"];
     final browseEndpoint =
         headerTitle?["runs"]?[0]?["navigationEndpoint"]?["browseEndpoint"];
+    final grid = data is Map
+        ? (data['gridRenderer'] is Map
+              ? data['gridRenderer'] as Map
+              : (data.containsKey('items') ? data : null))
+        : null;
+    final contents = grid != null
+        ? (grid['items'] is List ? grid['items'] as List : const [])
+        : traverseList(data, ["contents"]);
 
     return HomeSection(
       title: traverseString(data, ["header", "title", "text"]) ?? '',
       shelfId: data["shelfId"] as String?,
       browseId: browseEndpoint?["browseId"] as String?,
       browseParams: browseEndpoint?["params"] as String?,
-      contents: traverseList(data, [
-        "contents",
-      ]).map(_parseHomeContentItem).whereType<Object>().toList(),
+      contents: contents
+          .map(_parseHomeContentItem)
+          .whereType<Object>()
+          .toList(),
     );
   }
 

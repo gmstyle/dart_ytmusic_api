@@ -11,6 +11,8 @@
 
 **Fixes**
 - Fixed localized search rows (for example Italian `Brano` / `Artista`) being misclassified from menu browse endpoints; row kind is now resolved from locale-independent title and play endpoints first.
+- Fixed `YTMusic.getHome` on artist browse "More" pages (discography, playlists, videos): parse `gridRenderer` shelves, tolerate chips without browse params, and follow only section-list continuations instead of unrelated nested reload tokens.
+- Fixed artist carousel detection to classify carousels from item/renderer structure instead of localized titles, so live performances, playlists by artist, videos, singles, featured, and similar sections populate correctly for any `hl`.
 
 ## 1.10.0
 

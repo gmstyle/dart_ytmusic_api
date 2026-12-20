@@ -1269,13 +1269,30 @@ class BrowseChip {
   });
 
   factory BrowseChip.fromMap(Map<String, dynamic> map) {
-    final renderer = map['chipCloudChipRenderer'] as Map<String, dynamic>;
+    final renderer = map['chipCloudChipRenderer'];
+    if (renderer is! Map) {
+      return BrowseChip(title: '', params: '', isSelected: false);
+    }
+    final text = renderer['text'];
+    var title = '';
+    if (text is Map) {
+      final runs = text['runs'];
+      if (runs is List && runs.isNotEmpty && runs.first is Map) {
+        title = runs.first['text']?.toString() ?? '';
+      } else if (text['simpleText'] is String) {
+        title = text['simpleText'] as String;
+      }
+    } else if (text is String) {
+      title = text;
+    }
+    final navigation = renderer['navigationEndpoint'];
+    final browse = navigation is Map ? navigation['browseEndpoint'] : null;
+    final params = browse is Map && browse['params'] is String
+        ? browse['params'] as String
+        : '';
     return BrowseChip(
-      title: (renderer['text']['runs'] as List)[0]['text'] as String,
-      params:
-          (renderer['navigationEndpoint']['browseEndpoint']['params']
-              as String?) ??
-          '',
+      title: title,
+      params: params,
       isSelected: renderer['isSelected'] as bool? ?? false,
     );
   }

@@ -281,6 +281,60 @@ void main() {
       expect(artist.featuredOn, hasLength(4));
     });
 
+    test('parses localized artist carousel titles', () {
+      final source = File('test/fixtures/artist_sections_mariah.json')
+          .readAsStringSync()
+          .replaceAll('"Album"', '"Album"')
+          .replaceAll('"Albums"', '"Album"')
+          .replaceAll('"Singles & EPs"', '"Singoli ed EP"')
+          .replaceAll('"Videos"', '"Video"')
+          .replaceAll('"Live performances"', '"Performance live"')
+          .replaceAll('"Featured on"', '"In primo piano"')
+          .replaceAll(
+            '"Playlists by Mariah Carey"',
+            '"Playlist di Mariah Carey"',
+          );
+      final raw = jsonDecode(source);
+      final artist = ArtistParser.parse(raw, 'UCKRnq8aBOCanYlffje7HyvA');
+
+      expect(artist.topAlbums, isNotEmpty);
+      expect(artist.topSingles, isNotEmpty);
+      expect(artist.topVideos, hasLength(4));
+      expect(artist.livePerformances, hasLength(2));
+      expect(artist.playlistsByArtist, hasLength(2));
+      expect(artist.featuredOn, hasLength(4));
+      expect(artist.albumsMore?.title, 'Album');
+      expect(artist.singlesMore?.title, 'Singoli ed EP');
+      expect(artist.videosMore?.title, 'Video');
+      expect(artist.livePerformancesMore?.title, 'Performance live');
+      expect(artist.playlistsByArtistMore?.title, 'Playlist di Mariah Carey');
+    });
+
+    test('classifies artist carousels independently of localized titles', () {
+      final source = File('test/fixtures/artist_sections_mariah.json')
+          .readAsStringSync()
+          .replaceAll('"Albums"', '"Section 1"')
+          .replaceAll('"Singles & EPs"', '"Section 2"')
+          .replaceAll('"Videos"', '"Section 3"')
+          .replaceAll('"Live performances"', '"Section 4"')
+          .replaceAll('"Featured on"', '"Section 5"')
+          .replaceAll('"Playlists by Mariah Carey"', '"Section 6"');
+      final raw = jsonDecode(source);
+      final artist = ArtistParser.parse(raw, 'UCKRnq8aBOCanYlffje7HyvA');
+
+      expect(artist.topAlbums, isNotEmpty);
+      expect(artist.topSingles, isNotEmpty);
+      expect(artist.topVideos, hasLength(4));
+      expect(artist.livePerformances, hasLength(2));
+      expect(artist.playlistsByArtist, hasLength(2));
+      expect(artist.featuredOn, hasLength(4));
+      expect(artist.albumsMore?.title, 'Section 1');
+      expect(artist.singlesMore?.title, 'Section 2');
+      expect(artist.videosMore?.title, 'Section 3');
+      expect(artist.livePerformancesMore?.title, 'Section 4');
+      expect(artist.playlistsByArtistMore?.title, 'Section 6');
+    });
+
     test('parses carousel More browse links', () {
       final raw = _fixture('artist_sections_mariah.json');
       final artist = ArtistParser.parse(raw, 'UCKRnq8aBOCanYlffje7HyvA');
@@ -494,6 +548,306 @@ void main() {
       expect(copy.secondSubtitle, album.secondSubtitle);
       expect(copy.trackCount, 2);
       expect(copy.durationSeconds, 3720);
+    });
+  });
+
+  group('Browse grid pages and section continuations', () {
+    Map<String, dynamic> twoRowAlbum(String id, String name) => {
+      'musicTwoRowItemRenderer': {
+        'title': {
+          'runs': [
+            {
+              'text': name,
+              'navigationEndpoint': {
+                'browseEndpoint': {
+                  'browseId': id,
+                  'browseEndpointContextSupportedConfigs': {
+                    'browseEndpointContextMusicConfig': {
+                      'pageType': 'MUSIC_PAGE_TYPE_ALBUM',
+                    },
+                  },
+                },
+              },
+            },
+          ],
+        },
+        'subtitle': {
+          'runs': [
+            {'text': 'Artist'},
+          ],
+        },
+        'thumbnailRenderer': {
+          'musicThumbnailRenderer': {
+            'thumbnail': {'thumbnails': <dynamic>[]},
+          },
+        },
+      },
+    };
+
+    Map<String, dynamic> twoRowPlaylist(String id, String name) => {
+      'musicTwoRowItemRenderer': {
+        'title': {
+          'runs': [
+            {
+              'text': name,
+              'navigationEndpoint': {
+                'browseEndpoint': {
+                  'browseId': 'VL$id',
+                  'browseEndpointContextSupportedConfigs': {
+                    'browseEndpointContextMusicConfig': {
+                      'pageType': 'MUSIC_PAGE_TYPE_PLAYLIST',
+                    },
+                  },
+                },
+              },
+            },
+          ],
+        },
+        'subtitle': {
+          'runs': [
+            {'text': 'Creator'},
+          ],
+        },
+        'thumbnailRenderer': {
+          'musicThumbnailRenderer': {
+            'thumbnail': {'thumbnails': <dynamic>[]},
+          },
+        },
+      },
+    };
+
+    test('Parser.parseHomeSection parses gridRenderer items', () {
+      final section = Parser.parseHomeSection({
+        'gridRenderer': {
+          'header': {
+            'gridHeaderRenderer': {
+              'title': {
+                'runs': [
+                  {'text': 'Playlists by Artist'},
+                ],
+              },
+            },
+          },
+          'items': [twoRowPlaylist('PL123', 'My Playlist')],
+        },
+      });
+
+      expect(section.title, 'Playlists by Artist');
+      final playlist = section.contents.single as PlaylistDetailed;
+      expect(playlist.playlistId, 'PL123');
+      expect(playlist.name, 'My Playlist');
+    });
+
+    test('BrowseChip.fromMap tolerates reload-endpoint chips', () {
+      final chip = BrowseChip.fromMap({
+        'chipCloudChipRenderer': {
+          'text': {
+            'runs': [
+              {'text': 'Albums'},
+            ],
+          },
+          'isSelected': true,
+          'navigationEndpoint': {
+            'browseSectionListReloadEndpoint': {
+              'continuation': {
+                'reloadContinuationData': {'continuation': 'chip_tok'},
+              },
+            },
+          },
+        },
+      });
+
+      expect(chip.title, 'Albums');
+      expect(chip.params, '');
+      expect(chip.isSelected, isTrue);
+    });
+
+    test(
+      'getHome parses grid pages without following nested chip continuations',
+      () async {
+        final sentBodies = <Map<String, dynamic>>[];
+        final mockClient = MockClient((request) async {
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          sentBodies.add(body);
+          return http.Response(
+            jsonEncode({
+              'contents': {
+                'singleColumnBrowseResultsRenderer': {
+                  'tabs': [
+                    {
+                      'tabRenderer': {
+                        'content': {
+                          'sectionListRenderer': {
+                            'header': {
+                              'chipCloudRenderer': {
+                                'chips': [
+                                  {
+                                    'chipCloudChipRenderer': {
+                                      'text': {
+                                        'runs': [
+                                          {'text': 'Albums'},
+                                        ],
+                                      },
+                                      'isSelected': true,
+                                      'navigationEndpoint': {
+                                        'browseSectionListReloadEndpoint': {
+                                          'continuation': {
+                                            'reloadContinuationData': {
+                                              'continuation': 'chip_tok',
+                                            },
+                                          },
+                                        },
+                                      },
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                            'contents': [
+                              {
+                                'gridRenderer': {
+                                  'header': {
+                                    'gridHeaderRenderer': {
+                                      'title': {
+                                        'runs': [
+                                          {'text': 'Albums'},
+                                        ],
+                                      },
+                                    },
+                                  },
+                                  'items': [
+                                    twoRowAlbum('MPREb_1', 'First Album'),
+                                  ],
+                                },
+                              },
+                            ],
+                          },
+                        },
+                      },
+                    },
+                  ],
+                },
+              },
+            }),
+            200,
+            headers: {'content-type': 'application/json; charset=utf-8'},
+          );
+        });
+
+        final yt = YTMusic.withClient(httpClient: mockClient);
+        await yt.initialize(ytMusicHomeRawHtml: '<html></html>');
+
+        final page = await yt.getHome(browseId: 'MPADtest', params: 'ggM%3D');
+
+        expect(sentBodies, hasLength(1));
+        expect(sentBodies.single['browseId'], 'MPADtest');
+        expect(sentBodies.single['params'], 'ggM%3D');
+        expect(page.chips.single.title, 'Albums');
+        expect(page.chips.single.params, '');
+        expect(page.sections, hasLength(1));
+        final album = page.sections.single.contents.single as AlbumDetailed;
+        expect(album.albumId, 'MPREb_1');
+        expect(album.name, 'First Album');
+      },
+    );
+
+    test('getHome follows section-list nextContinuationData pages', () async {
+      final sentBodies = <Map<String, dynamic>>[];
+      final mockClient = MockClient((request) async {
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        sentBodies.add(body);
+        final isContinuation = body.containsKey('continuation');
+        final content = isContinuation
+            ? {
+                'continuationContents': {
+                  'sectionListContinuation': {
+                    'contents': [
+                      {
+                        'musicShelfRenderer': {
+                          'contents': [
+                            {
+                              'musicResponsiveListItemRenderer': {
+                                'playlistItemData': {'videoId': 'v_second'},
+                                'flexColumns': [
+                                  {
+                                    'musicResponsiveListItemFlexColumnRenderer':
+                                        {
+                                          'text': {
+                                            'runs': [
+                                              {'text': 'Second Song'},
+                                            ],
+                                          },
+                                        },
+                                  },
+                                  {
+                                    'musicResponsiveListItemFlexColumnRenderer':
+                                        {
+                                          'text': {
+                                            'runs': [
+                                              {'text': 'Song'},
+                                            ],
+                                          },
+                                        },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              }
+            : {
+                'contents': {
+                  'singleColumnBrowseResultsRenderer': {
+                    'tabs': [
+                      {
+                        'tabRenderer': {
+                          'content': {
+                            'sectionListRenderer': {
+                              'contents': [
+                                {
+                                  'musicShelfRenderer': {
+                                    'contents': <dynamic>[],
+                                  },
+                                },
+                              ],
+                              'continuations': [
+                                {
+                                  'nextContinuationData': {
+                                    'continuation': 'home_next',
+                                  },
+                                },
+                              ],
+                            },
+                          },
+                        },
+                      },
+                    ],
+                  },
+                },
+              };
+        return http.Response(
+          jsonEncode(content),
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      });
+
+      final yt = YTMusic.withClient(httpClient: mockClient);
+      await yt.initialize(ytMusicHomeRawHtml: '<html></html>');
+
+      final page = await yt.getHome();
+
+      expect(sentBodies, hasLength(2));
+      expect(sentBodies[0]['browseId'], feMusicHome);
+      expect(sentBodies[1]['continuation'], 'home_next');
+      expect(page.sections, hasLength(2));
+      final song = page.sections[1].contents.single as SongDetailed;
+      expect(song.videoId, 'v_second');
+      expect(song.name, 'Second Song');
     });
   });
 }

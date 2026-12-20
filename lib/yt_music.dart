@@ -1182,19 +1182,19 @@ class YTMusic {
   /// Follows discography grid continuations (up to 10 pages). When the artist
   /// page has no "Show all" browse endpoint, returns the carousel items.
   Future<List<AlbumDetailed>> getArtistAlbums(String artistId) {
-    return _getArtistAlbumCatalog(artistId, ArtistParser.isAlbums);
+    return _getArtistAlbumCatalog(artistId, ArtistParser.findAlbumsCarousel);
   }
 
   /// Retrieves a list of singles / EPs by a specific artist.
   ///
   /// Same pagination behaviour as [getArtistAlbums].
   Future<List<AlbumDetailed>> getArtistSingles(String artistId) {
-    return _getArtistAlbumCatalog(artistId, ArtistParser.isSingles);
+    return _getArtistAlbumCatalog(artistId, ArtistParser.findSinglesCarousel);
   }
 
   Future<List<AlbumDetailed>> _getArtistAlbumCatalog(
     String artistId,
-    bool Function(String title) carouselTest,
+    dynamic Function(List<dynamic> carousels) carouselFinder,
   ) async {
     final artistData = await constructRequest(
       'browse',
@@ -1206,7 +1206,7 @@ class YTMusic {
     );
 
     final carousels = traverseList(artistData, ['musicCarouselShelfRenderer']);
-    final carousel = ArtistParser.findCarousel(carousels, carouselTest);
+    final carousel = carouselFinder(carousels);
     if (carousel == null) return [];
 
     List<AlbumDetailed> fromCarousel() {
@@ -1287,10 +1287,9 @@ class YTMusic {
     );
 
     final carousels = traverseList(artistData, ['musicCarouselShelfRenderer']);
-    final videosCarousels = ArtistParser.findAllCarousels(
-      carousels,
-      ArtistParser.isVideos,
-    );
+    final videosCarousels = carousels
+        .where(ArtistParser.isVideosCarousel)
+        .toList();
     if (videosCarousels.isEmpty) return [];
 
     final artistBasic = ArtistBasic(
@@ -1572,16 +1571,18 @@ class YTMusic {
         .toList();
 
     final sections = traverseList(data, ["sectionListRenderer", "contents"]);
-    dynamic continuation = traverseString(data, ["continuation"]);
-    while (continuation != null) {
-      final data = await constructRequest(
+    String? previousContinuation;
+    String? continuation = _sectionListContinuation(data);
+    while (shouldFollowContinuationToken(continuation, previousContinuation)) {
+      previousContinuation = continuation;
+      final nextData = await constructRequest(
         "browse",
         body: {"continuation": continuation},
       );
       sections.addAll(
-        traverseList(data, ["sectionListContinuation", "contents"]),
+        traverseList(nextData, ["sectionListContinuation", "contents"]),
       );
-      continuation = traverseString(data, ["continuation"]);
+      continuation = _sectionListContinuation(nextData);
     }
 
     final bgThumbnails = traverseList(data, [
@@ -2101,6 +2102,53 @@ class YTMusic {
           .join()
           .trim();
       if (text.isNotEmpty) return text;
+    }
+    return null;
+  }
+
+  /// Extracts the next-page token from the section list itself, ignoring
+  /// unrelated chip/menu continuation payloads nested elsewhere in the page.
+  static String? _sectionListContinuation(dynamic data) {
+    for (final key in const [
+      'sectionListRenderer',
+      'sectionListContinuation',
+    ]) {
+      final raw = traverse(data, [key]);
+      final renderers = <dynamic>[if (raw is Map) raw, if (raw is List) ...raw];
+      for (final renderer in renderers) {
+        if (renderer is! Map) continue;
+        final continuations = renderer['continuations'];
+        if (continuations is List) {
+          for (final entry in continuations) {
+            if (entry is! Map) continue;
+            for (final kind in const [
+              'nextContinuationData',
+              'reloadContinuationData',
+            ]) {
+              final payload = entry[kind];
+              if (payload is Map &&
+                  payload['continuation'] is String &&
+                  (payload['continuation'] as String).isNotEmpty) {
+                return payload['continuation'] as String;
+              }
+            }
+          }
+        }
+        final contents = renderer['contents'];
+        if (contents is List) {
+          for (final entry in contents.reversed) {
+            if (entry is! Map) continue;
+            final item = entry['continuationItemRenderer'];
+            if (item is! Map) continue;
+            final token = traverseString(item, [
+              'continuationEndpoint',
+              'continuationCommand',
+              'token',
+            ]);
+            if (token != null && token.isNotEmpty) return token;
+          }
+        }
+      }
     }
     return null;
   }
