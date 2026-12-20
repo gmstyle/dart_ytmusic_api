@@ -1,4 +1,4 @@
-## Unreleased
+## 1.11.0
 
 **New Features**
 - Added Explore hub support (`YTMusic.getExplore`, `ExploreParser.parseExplore`, `ExploreResult`, and `feMusicExplore`) returning `newReleases`, `newVideos`, `trending` (with `trendingTitle` and `trendingPlaylistId`), and `moods` from `FEmusic_explore` in a single request.

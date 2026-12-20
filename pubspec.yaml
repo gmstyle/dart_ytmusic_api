@@ -1,6 +1,6 @@
 name: dart_ytmusic_api
 description: Unofficial YouTube Music Api for dart 
-version: 1.10.0
+version: 1.11.0
 repository: https://github.com/gmstyle/dart_ytmusic_api
 
 environment:
