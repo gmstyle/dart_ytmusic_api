@@ -107,6 +107,20 @@ void main() {
       expect(video.artists.first.name, 'Daft Punk');
     });
 
+    test('parses playlist top result with creator and playlist id', () {
+      final raw = _fixture('search_top_result_playlist.json');
+      final parsed = SearchParser.parseSearchResults(raw, limit: 1);
+
+      expect(parsed.hasTopResult, isTrue);
+      final top = parsed.topResult!;
+      expect(top.subtitle, 'Playlist • misterepicpants');
+      final playlist = top.result as PlaylistDetailed;
+      expect(playlist.name, 'Best Of Daft Punk');
+      expect(playlist.playlistId, 'PLdXJrX9OsbOVq2TKvUc3xGUp2Rm8nTUVh');
+      expect(playlist.artists.first.name, 'misterepicpants');
+      expect(playlist.artists.first.artistId, 'UC8TvRAUfEhL4LtWN9o1l60w');
+    });
+
     test('respects regular result limit and ignores empty payloads', () {
       final raw = _fixture('search_top_result_daft_punk.json');
       final limited = SearchParser.parseSearchResults(raw, limit: 1);
@@ -406,7 +420,36 @@ void main() {
       expect(AlbumParser.parseSecondSubtitleDuration('19 songs'), isNull);
     });
 
-    test('parses localized Italian hour/minute secondSubtitle', () {
+    test('parses localized hour/minute secondSubtitles', () {
+      const subtitles = [
+        '19 songs • 1 hour, 17 minutes',
+        '19 brani • 1 ora e 17 minuti',
+        '19 Songs • 1 Stunde, 17 Minuten',
+        '19 titres • 1 heure et 17 minutes',
+        '19 canciones • 1 hora y 17 minutos',
+        '19 músicas • 1 hora e 17 minutos',
+        '19 nummers • 1 uur en 17 minuten',
+        '19 utworów • 1 godzina i 17 minut',
+        '19 треков • 1 час 17 минут',
+        '19 şarkı • 1 saat 17 dakika',
+        '19 låtar • 1 timme, 17 minuter',
+      ];
+      for (final subtitle in subtitles) {
+        expect(
+          AlbumParser.parseSecondSubtitleDuration(subtitle),
+          4620,
+          reason: subtitle,
+        );
+      }
+
+      expect(
+        AlbumParser.parseSecondSubtitleDuration('1 Std. 2 Min. 3 Sek.'),
+        3723,
+      );
+      expect(AlbumParser.parseSecondSubtitleDuration('19 músicas'), isNull);
+    });
+
+    test('parses localized Italian album header metadata', () {
       final source = File('test/fixtures/album_header_second_subtitle.json')
           .readAsStringSync()
           .replaceAll('"19 songs"', '"19 brani"')

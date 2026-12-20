@@ -130,6 +130,16 @@ void main() {
         expect(topVideo.viewCount, isNot('Daft Punk'));
         expect(topVideo.viewCount, contains('view'));
 
+        final topPlaylistResult = await yt.searchWithTopResult(
+          'daft punk best of playlist',
+          limit: 1,
+        );
+        expect(topPlaylistResult.topResult?.result, isA<PlaylistDetailed>());
+        final topPlaylist =
+            topPlaylistResult.topResult!.result as PlaylistDetailed;
+        expect(topPlaylist.playlistId, isNotEmpty);
+        expect(topPlaylist.artists, isNotEmpty);
+
         final community = await yt.searchCommunityPlaylists(
           'daft punk',
           limit: 3,

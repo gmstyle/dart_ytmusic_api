@@ -116,30 +116,72 @@ class AlbumParser {
     return int.tryParse(match.group(1)!);
   }
 
+  static const List<String> _hourUnitPrefixes = [
+    'h',
+    'or',
+    'ó',
+    'st',
+    'uur',
+    'ure',
+    'tim',
+    'tunn',
+    'godz',
+    'час',
+    'ч',
+    'saat',
+    'ώρ',
+    'jam',
+  ];
+
+  static const List<String> _minuteUnitPrefixes = [
+    'min',
+    'мин',
+    'men',
+    'perc',
+    'λεπ',
+    'dak',
+  ];
+
+  static const List<String> _secondUnitPrefixes = [
+    'sec',
+    'seg',
+    'sek',
+    'san',
+    'сек',
+    'δευτ',
+    'más',
+    'det',
+  ];
+
+  static int? _durationUnitMultiplier(String unit) {
+    final normalized = unit.toLowerCase();
+    if (normalized == 'm') return 60;
+    if (normalized == 's') return 1;
+    if (_hourUnitPrefixes.any(normalized.startsWith)) return 3600;
+    if (_minuteUnitPrefixes.any(normalized.startsWith)) return 60;
+    if (_secondUnitPrefixes.any(normalized.startsWith)) return 1;
+    return null;
+  }
+
   /// Parses the human-readable duration from an album `secondSubtitle` such as
-  /// `19 songs • 1 hour, 17 minutes` into seconds.
+  /// `19 songs • 1 hour, 17 minutes` into seconds, across common locales.
   static int? parseSecondSubtitleDuration(String? secondSubtitle) {
     if (secondSubtitle == null || secondSubtitle.trim().isEmpty) return null;
+    final segments = secondSubtitle.split(RegExp(r'[•·]'));
+    final durationText = segments.length > 1 ? segments.last : secondSubtitle;
+
     final matches = RegExp(
-      r'(\d+)\s*(hours?|hrs?|h|minutes?|mins?|minut[oi]|m|seconds?|secs?|second[oi]|ore|ora|s)\b',
+      r'(\d+)\s*([\p{L}]+)\.?',
+      unicode: true,
       caseSensitive: false,
-    ).allMatches(secondSubtitle);
+    ).allMatches(durationText);
     var totalSeconds = 0;
     var found = false;
     for (final match in matches) {
       final value = int.tryParse(match.group(1)!);
       if (value == null) continue;
-      final unit = match.group(2)!.toLowerCase();
-      final int multiplier;
-      if (unit.startsWith('h') || unit.startsWith('o')) {
-        multiplier = 3600;
-      } else if (unit.startsWith('m')) {
-        multiplier = 60;
-      } else if (unit.startsWith('s')) {
-        multiplier = 1;
-      } else {
-        continue;
-      }
+      final multiplier = _durationUnitMultiplier(match.group(2)!);
+      if (multiplier == null) continue;
       totalSeconds += value * multiplier;
       found = true;
     }

@@ -7,7 +7,7 @@
 - Added track credits support (`YTMusic.getSongCredits`, `CreditsParser`, `SongCredits`, `SongCreditSection`, and `trackCreditsBrowsePrefix` for `MUSIC_PAGE_TYPE_TRACK_CREDITS` / `MPTC<videoId>`).
 - Added search top result support (`YTMusic.searchWithTopResult`, `SearchParser.parseSearchResults`, `SearchTopResult`, and `SearchResults`) plus Community and Featured playlist filters (`searchCommunityPlaylists`, `searchFeaturedPlaylists`, `searchParamsCommunityPlaylists`, `searchParamsFeaturedPlaylists`).
 - Added artist page sections and discography links: `ArtistFull.livePerformances`, `playlistsByArtist`, and carousel `More` targets (`albumsMore`, `singlesMore`, `videosMore`, `livePerformancesMore`, `playlistsByArtistMore`) via `ArtistBrowseMore` and `MUSIC_PAGE_TYPE_ARTIST_DISCOGRAPHY`.
-- Added album header metadata: `AlbumFull.secondSubtitle`, `trackCount`, and `durationSeconds` from `musicResponsiveHeaderRenderer.secondSubtitle`.
+- Added album header metadata: `AlbumFull.secondSubtitle`, `trackCount`, and `durationSeconds` from `musicResponsiveHeaderRenderer.secondSubtitle`, with localized duration parsing across common languages.
 
 **Fixes**
 - Fixed localized search rows (for example Italian `Brano` / `Artista`) being misclassified from menu browse endpoints; row kind is now resolved from locale-independent title and play endpoints first.
