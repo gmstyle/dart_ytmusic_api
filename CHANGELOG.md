@@ -1,15 +1,11 @@
-## Unreleased
-
-**New Features**
-- Added advanced playlist editing: `YTMusic.editPlaylist` (batching title, description, and privacy updates in a single `browse/edit_playlist` call; `renamePlaylist` now delegates to it) and `YTMusic.movePlaylistVideo` (`ACTION_MOVE_VIDEO_BEFORE`, moving before a successor or to the end when `beforeSetVideoId` is omitted).
-- Exposed `PlaylistFull.privacy` (`PlaylistPrivacy?`) parsed from `musicEditablePlaylistDetailHeaderRenderer.editHeader.musicPlaylistEditHeaderRenderer.privacy`, along with `PlaylistPrivacy.fromWireValue`.
-- Added remote history removal: `SongDetailed.feedbackToken` (extracted strictly from `REMOVE_FROM_HISTORY` menu items on `FEmusic_history`) and `YTMusic.removeHistoryItem` posting to `feedback`.
-
 ## 1.11.0
 
 **New Features**
 - Added Explore hub support (`YTMusic.getExplore`, `ExploreParser.parseExplore`, `ExploreResult`, and `feMusicExplore`) returning `newReleases`, `newVideos`, `trending` (with `trendingTitle` and `trendingPlaylistId`), and `moods` from `FEmusic_explore` in a single request.
 - Added rich search suggestions (`YTMusic.getRichSearchSuggestions`, `SearchParser.parseSuggestions`, and `SearchSuggestionsResult`) returning both text queries and clickable catalog entities (artists, songs, videos, albums, playlists).
+- Added advanced playlist editing: `YTMusic.editPlaylist` (batching title, description, and privacy updates in a single `browse/edit_playlist` call; `renamePlaylist` now delegates to it) and `YTMusic.movePlaylistVideo` (`ACTION_MOVE_VIDEO_BEFORE`, moving before a successor or to the end when `beforeSetVideoId` is omitted).
+- Exposed `PlaylistFull.privacy` (`PlaylistPrivacy?`) parsed from `musicEditablePlaylistDetailHeaderRenderer.editHeader.musicPlaylistEditHeaderRenderer.privacy`, along with `PlaylistPrivacy.fromWireValue`.
+- Added remote history removal: `SongDetailed.feedbackToken` (extracted strictly from `REMOVE_FROM_HISTORY` menu items on `FEmusic_history`) and `YTMusic.removeHistoryItem` posting to `feedback`.
 - Added watch queue / radio tuner chips (`WatchQueueChip`, `WatchPlaylistResult.chips`, `WatchParser.parseQueueChips`, and optional `params` on `YTMusic.getWatchPlaylist`).
 - Added track credits support (`YTMusic.getSongCredits`, `CreditsParser`, `SongCredits`, `SongCreditSection`, and `trackCreditsBrowsePrefix` for `MUSIC_PAGE_TYPE_TRACK_CREDITS` / `MPTC<videoId>`).
 - Added search top result support (`YTMusic.searchWithTopResult`, `SearchParser.parseSearchResults`, `SearchTopResult`, and `SearchResults`) plus Community and Featured playlist filters (`searchCommunityPlaylists`, `searchFeaturedPlaylists`, `searchParamsCommunityPlaylists`, `searchParamsFeaturedPlaylists`).
