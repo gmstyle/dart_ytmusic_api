@@ -34,7 +34,7 @@ const String feMusicHistory = "FEmusic_history";
 /// Rating status for YouTube Music songs and playlists/albums.
 enum LikeStatus { like, dislike, indifferent }
 
-/// Visibility for newly created YouTube Music playlists.
+/// Visibility for YouTube Music playlists.
 enum PlaylistPrivacy {
   public('PUBLIC'),
   unlisted('UNLISTED'),
@@ -42,6 +42,16 @@ enum PlaylistPrivacy {
 
   const PlaylistPrivacy(this.wireValue);
   final String wireValue;
+
+  /// Parses an Innertube playlist privacy string (`PUBLIC`, `UNLISTED`, `PRIVATE`).
+  static PlaylistPrivacy? fromWireValue(String? value) {
+    if (value == null) return null;
+    final normalized = value.trim().toUpperCase();
+    for (final privacy in PlaylistPrivacy.values) {
+      if (privacy.wireValue == normalized) return privacy;
+    }
+    return null;
+  }
 }
 
 const String androidClientName = 'ANDROID_MUSIC';

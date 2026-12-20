@@ -337,6 +337,15 @@ void main() {
         for (final browseId in browseIds) {
           final page = await yt.getLibraryPage(browseId: browseId);
           expect(page.items, isA<List<dynamic>>(), reason: 'Failed: $browseId');
+          if (browseId == feMusicHistory) {
+            final songs = page.items.whereType<SongDetailed>();
+            if (songs.isNotEmpty) {
+              expect(
+                songs.any((s) => (s.feedbackToken ?? '').isNotEmpty),
+                isTrue,
+              );
+            }
+          }
         }
       });
 
@@ -365,9 +374,10 @@ void main() {
       test(
         'create, add, remove, rename, and delete private playlist',
         () async {
-          final songs = await yt.searchSongs('daft punk get lucky', limit: 3);
-          expect(songs, isNotEmpty);
+          final songs = await yt.searchSongs('daft punk get lucky', limit: 5);
+          expect(songs.length, greaterThanOrEqualTo(2));
           final videoId = songs.first.videoId;
+          final secondVideoId = songs[1].videoId;
           final title =
               'dart_ytmusic_api smoke ${DateTime.now().millisecondsSinceEpoch}';
 
@@ -379,18 +389,43 @@ void main() {
           expect(playlistId, isNotEmpty);
 
           try {
-            await yt.addVideosToPlaylist(playlistId, [videoId]);
+            await yt.addVideosToPlaylist(playlistId, [videoId, secondVideoId]);
             final loaded = await yt.getPlaylist(playlistId, limit: 20);
-            final entry = loaded.tracks.firstWhere((t) => t.videoId == videoId);
-            expect(entry.setVideoId, isNotNull);
+            expect(loaded.tracks.length, greaterThanOrEqualTo(2));
+            final first = loaded.tracks[0];
+            final second = loaded.tracks[1];
+            expect(first.setVideoId, isNotNull);
+            expect(second.setVideoId, isNotNull);
+
+            await yt.movePlaylistVideo(
+              playlistId,
+              setVideoId: second.setVideoId!,
+              beforeSetVideoId: first.setVideoId,
+            );
+            final afterMove = await yt.getPlaylist(playlistId, limit: 20);
+            expect(afterMove.tracks.first.setVideoId, second.setVideoId);
+
+            await yt.movePlaylistVideo(
+              playlistId,
+              setVideoId: second.setVideoId!,
+            );
+
+            await yt.editPlaylist(
+              playlistId,
+              title: '$title renamed',
+              description: 'Updated description',
+              privacy: PlaylistPrivacy.unlisted,
+            );
+            final afterEdit = await yt.getPlaylist(playlistId, limit: 20);
+            expect(afterEdit.name, '$title renamed');
+            expect(afterEdit.description, 'Updated description');
+            expect(afterEdit.privacy, PlaylistPrivacy.unlisted);
 
             await yt.removeVideoFromPlaylist(
               playlistId,
-              setVideoId: entry.setVideoId!,
-              videoId: videoId,
+              setVideoId: first.setVideoId!,
+              videoId: first.videoId,
             );
-
-            await yt.renamePlaylist(playlistId, '$title renamed');
           } finally {
             await yt.deletePlaylist(playlistId);
           }

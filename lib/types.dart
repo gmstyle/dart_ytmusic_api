@@ -228,6 +228,10 @@ class SongDetailed with HasArtists implements SearchResult {
   /// or `null` when absent from the response.
   final String? musicVideoType;
 
+  /// Feedback token to remove this item from YouTube Music history
+  /// (populated on `FEmusic_history`), if available.
+  final String? feedbackToken;
+
   SongDetailed({
     required this.type,
     required this.videoId,
@@ -243,6 +247,7 @@ class SongDetailed with HasArtists implements SearchResult {
     this.isPlayable = true,
     this.originalVideoId,
     this.musicVideoType,
+    this.feedbackToken,
   }) : artists = coalesceArtists(artists: artists, artist: artist);
 
   SongDetailed.fromMap(Map<String, dynamic> map)
@@ -260,7 +265,8 @@ class SongDetailed with HasArtists implements SearchResult {
       isExplicit = map['isExplicit'] as bool? ?? false,
       isPlayable = map['isPlayable'] as bool? ?? true,
       originalVideoId = map['originalVideoId'] as String?,
-      musicVideoType = map['musicVideoType'] as String?;
+      musicVideoType = map['musicVideoType'] as String?,
+      feedbackToken = map['feedbackToken'] as String?;
 
   /// Copy with optional field overrides (used when resolving playable ids).
   SongDetailed copyWith({
@@ -268,6 +274,7 @@ class SongDetailed with HasArtists implements SearchResult {
     bool? isPlayable,
     String? originalVideoId,
     String? musicVideoType,
+    String? feedbackToken,
   }) {
     return SongDetailed(
       type: type,
@@ -283,6 +290,7 @@ class SongDetailed with HasArtists implements SearchResult {
       isPlayable: isPlayable ?? this.isPlayable,
       originalVideoId: originalVideoId ?? this.originalVideoId,
       musicVideoType: musicVideoType ?? this.musicVideoType,
+      feedbackToken: feedbackToken ?? this.feedbackToken,
     );
   }
 }
@@ -864,6 +872,10 @@ class PlaylistFull with HasArtists {
   /// Outer continuation token for loading playlist track suggestions, if present.
   final String? suggestionsContinuation;
 
+  /// Visibility of this playlist (`PUBLIC`, `UNLISTED`, `PRIVATE`), when
+  /// exposed by an editable playlist header.
+  final PlaylistPrivacy? privacy;
+
   PlaylistFull({
     required this.type,
     required this.playlistId,
@@ -878,6 +890,7 @@ class PlaylistFull with HasArtists {
     this.isSaved,
     this.isEditable = false,
     this.suggestionsContinuation,
+    this.privacy,
   }) : artists = coalesceArtists(artists: artists, artist: artist);
 
   // Construtor nomeado para criar uma PlaylistFull a partir de um mapa
@@ -899,7 +912,10 @@ class PlaylistFull with HasArtists {
           : const [],
       isSaved = map['isSaved'] as bool?,
       isEditable = map['isEditable'] as bool? ?? false,
-      suggestionsContinuation = map['suggestionsContinuation'] as String?;
+      suggestionsContinuation = map['suggestionsContinuation'] as String?,
+      privacy = map['privacy'] is PlaylistPrivacy
+          ? map['privacy'] as PlaylistPrivacy
+          : PlaylistPrivacy.fromWireValue(map['privacy'] as String?);
 }
 
 /// Suggested tracks for an editable YouTube Music playlist plus an optional

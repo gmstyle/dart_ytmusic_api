@@ -180,6 +180,7 @@ class SongParser {
       isExplicit: hasExplicitBadge(item),
       isPlayable: !isGreyedOutItem(item),
       musicVideoType: musicVideoType,
+      feedbackToken: extractRemoveFromHistoryToken(item),
     );
   }
 

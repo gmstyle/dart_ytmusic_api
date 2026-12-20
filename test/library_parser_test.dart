@@ -926,5 +926,136 @@ void main() {
         expect(playlist.isEditable, isTrue);
       },
     );
+
+    test('FEmusic_history extracts feedbackToken strictly from REMOVE_FROM_HISTORY', () {
+      final raw = {
+        'contents': {
+          'singleColumnBrowseResultsRenderer': {
+            'tabs': [
+              {
+                'tabRenderer': {
+                  'content': {
+                    'sectionListRenderer': {
+                      'contents': [
+                        {
+                          'musicShelfRenderer': {
+                            'contents': [
+                              {
+                                'musicResponsiveListItemRenderer': {
+                                  'playlistItemData': {
+                                    'videoId': 'hist1111111',
+                                  },
+                                  'flexColumns': [
+                                    {
+                                      'musicResponsiveListItemFlexColumnRenderer': {
+                                        'text': {
+                                          'runs': [
+                                            {
+                                              'text': 'History Song',
+                                              'navigationEndpoint': {
+                                                'watchEndpoint': {
+                                                  'videoId': 'hist1111111',
+                                                  'watchEndpointMusicSupportedConfigs': {
+                                                    'watchEndpointMusicConfig': {
+                                                      'musicVideoType':
+                                                          'MUSIC_VIDEO_TYPE_ATV',
+                                                    },
+                                                  },
+                                                },
+                                              },
+                                            },
+                                          ],
+                                        },
+                                      },
+                                    },
+                                  ],
+                                  'menu': {
+                                    'menuRenderer': {
+                                      'items': [
+                                        {
+                                          'menuServiceItemRenderer': {
+                                            'icon': {
+                                              'iconType': 'NOT_INTERESTED',
+                                            },
+                                            'serviceEndpoint': {
+                                              'feedbackEndpoint': {
+                                                'feedbackToken': 'wrong_token',
+                                              },
+                                            },
+                                          },
+                                        },
+                                        {
+                                          'menuServiceItemRenderer': {
+                                            'icon': {
+                                              'iconType': 'REMOVE_FROM_HISTORY',
+                                            },
+                                            'serviceEndpoint': {
+                                              'feedbackEndpoint': {
+                                                'feedbackToken':
+                                                    'remove_tok_123',
+                                              },
+                                            },
+                                          },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                },
+                              },
+                              {
+                                'musicResponsiveListItemRenderer': {
+                                  'playlistItemData': {
+                                    'videoId': 'hist2222222',
+                                  },
+                                  'flexColumns': [
+                                    {
+                                      'musicResponsiveListItemFlexColumnRenderer':
+                                          {
+                                            'text': {
+                                              'runs': [
+                                                {'text': 'No Remove Token'},
+                                              ],
+                                            },
+                                          },
+                                    },
+                                  ],
+                                  'menu': {
+                                    'menuRenderer': {
+                                      'items': [
+                                        {
+                                          'menuServiceItemRenderer': {
+                                            'icon': {'iconType': 'DISMISS'},
+                                            'serviceEndpoint': {
+                                              'feedbackEndpoint': {
+                                                'feedbackToken': 'dismiss_only',
+                                              },
+                                            },
+                                          },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                },
+                              },
+                            ],
+                          },
+                        },
+                      ],
+                    },
+                  },
+                },
+              },
+            ],
+          },
+        },
+      };
+
+      final page = LibraryParser.parsePage(raw);
+      expect(page.items, hasLength(2));
+      final first = page.items[0] as SongDetailed;
+      final second = page.items[1] as SongDetailed;
+      expect(first.feedbackToken, 'remove_tok_123');
+      expect(second.feedbackToken, isNull);
+    });
   });
 }

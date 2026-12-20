@@ -1958,26 +1958,134 @@ class YTMusic {
     _requireMutationSucceeded(data, 'browse/edit_playlist');
   }
 
-  /// Renames an owned YouTube Music playlist.
-  Future<void> renamePlaylist(String playlistId, String title) async {
+  /// Edits metadata (`title`, `description`, and/or `privacy`) of an owned
+  /// YouTube Music playlist in a single `browse/edit_playlist` request.
+  ///
+  /// Passing an empty string for [description] clears the playlist description.
+  /// At least one of [title], [description], or [privacy] must be provided.
+  Future<void> editPlaylist(
+    String playlistId, {
+    String? title,
+    String? description,
+    PlaylistPrivacy? privacy,
+  }) async {
     final normalized = _normalizePlaylistId(playlistId);
-    final trimmed = title.trim();
     if (normalized.isEmpty) {
       throw ArgumentError.value(playlistId, 'playlistId', 'Must not be empty');
     }
-    if (trimmed.isEmpty) {
-      throw ArgumentError.value(title, 'title', 'Must not be empty');
+    final actions = <Map<String, dynamic>>[];
+    if (title != null) {
+      final trimmedTitle = title.trim();
+      if (trimmedTitle.isEmpty) {
+        throw ArgumentError.value(title, 'title', 'Must not be empty');
+      }
+      actions.add({
+        'action': 'ACTION_SET_PLAYLIST_NAME',
+        'playlistName': trimmedTitle,
+      });
+    }
+    if (description != null) {
+      actions.add({
+        'action': 'ACTION_SET_PLAYLIST_DESCRIPTION',
+        'playlistDescription': description,
+      });
+    }
+    if (privacy != null) {
+      actions.add({
+        'action': 'ACTION_SET_PLAYLIST_PRIVACY',
+        'playlistPrivacy': privacy.wireValue,
+      });
+    }
+    if (actions.isEmpty) {
+      throw ArgumentError(
+        'At least one of title, description, or privacy must be provided',
+      );
+    }
+    final data = await constructRequest(
+      'browse/edit_playlist',
+      body: {'playlistId': normalized, 'actions': actions},
+    );
+    _requireMutationSucceeded(data, 'browse/edit_playlist');
+  }
+
+  /// Renames an owned YouTube Music playlist.
+  Future<void> renamePlaylist(String playlistId, String title) =>
+      editPlaylist(playlistId, title: title);
+
+  /// Moves a track entry (identified by [setVideoId]) within an owned YouTube
+  /// Music playlist before [beforeSetVideoId], or to the end when
+  /// [beforeSetVideoId] is `null` or empty.
+  Future<void> movePlaylistVideo(
+    String playlistId, {
+    required String setVideoId,
+    String? beforeSetVideoId,
+  }) async {
+    final normalized = _normalizePlaylistId(playlistId);
+    if (normalized.isEmpty) {
+      throw ArgumentError.value(playlistId, 'playlistId', 'Must not be empty');
+    }
+    final trimmedSetId = setVideoId.trim();
+    if (trimmedSetId.isEmpty) {
+      throw ArgumentError.value(setVideoId, 'setVideoId', 'Must not be empty');
+    }
+    final successor = beforeSetVideoId?.trim();
+    if (successor != null && successor == trimmedSetId) {
+      return;
     }
     final data = await constructRequest(
       'browse/edit_playlist',
       body: {
         'playlistId': normalized,
         'actions': [
-          {'action': 'ACTION_SET_PLAYLIST_NAME', 'playlistName': trimmed},
+          {
+            'action': 'ACTION_MOVE_VIDEO_BEFORE',
+            'setVideoId': trimmedSetId,
+            if (successor != null && successor.isNotEmpty)
+              'movedSetVideoIdSuccessor': successor,
+          },
         ],
       },
     );
     _requireMutationSucceeded(data, 'browse/edit_playlist');
+  }
+
+  /// Removes an item from the signed-in user's YouTube Music history using its
+  /// `REMOVE_FROM_HISTORY` [feedbackToken] from `FEmusic_history`.
+  Future<void> removeHistoryItem(String feedbackToken) async {
+    final trimmed = feedbackToken.trim();
+    if (trimmed.isEmpty) {
+      throw ArgumentError.value(
+        feedbackToken,
+        'feedbackToken',
+        'Must not be empty',
+      );
+    }
+    final data = await constructRequest(
+      'feedback',
+      body: {
+        'feedbackTokens': [trimmed],
+      },
+    );
+    _requireFeedbackSucceeded(data, 'feedback');
+  }
+
+  static void _requireFeedbackSucceeded(dynamic response, String operation) {
+    if (response is! Map) {
+      throw Exception('$operation failed: unexpected response');
+    }
+    if (response['error'] != null) {
+      throw Exception('$operation failed: ${response['error']}');
+    }
+    _requireMutationSucceeded(response, operation);
+    final responses = response['feedbackResponses'];
+    if (responses is! List || responses.isEmpty) {
+      throw Exception('$operation failed: missing feedbackResponses');
+    }
+    for (final entry in responses) {
+      if (entry is! Map || entry['isProcessed'] != true) {
+        throw Exception('$operation failed: feedback token was not processed');
+      }
+    }
   }
 
   /// Deletes an owned YouTube Music playlist.

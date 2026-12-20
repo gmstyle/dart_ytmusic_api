@@ -1,3 +1,4 @@
+import 'package:dart_ytmusic_api/enums.dart';
 import 'package:dart_ytmusic_api/parsers/video_parser.dart';
 import 'package:dart_ytmusic_api/types.dart';
 import 'package:dart_ytmusic_api/utils/artists.dart';
@@ -54,7 +55,18 @@ class PlaylistParser {
       isEditable:
           !isSystemPlaylist && (hasEditableHeader || hasRemoveTrackAction),
       suggestionsContinuation: extractSuggestionsContinuation(data),
+      privacy: _extractPrivacy(data),
     );
+  }
+
+  static PlaylistPrivacy? _extractPrivacy(dynamic data) {
+    final wire = traverseString(data, [
+      'musicEditablePlaylistDetailHeaderRenderer',
+      'editHeader',
+      'musicPlaylistEditHeaderRenderer',
+      'privacy',
+    ]);
+    return PlaylistPrivacy.fromWireValue(wire);
   }
 
   static bool _hasRemoveVideoAction(dynamic data) {
@@ -333,11 +345,26 @@ class PlaylistParser {
     final descriptionShelf = traverseList(data, [
       "musicDescriptionShelfRenderer",
     ]);
-    if (descriptionShelf.isEmpty) return null;
-    final runs =
-        descriptionShelf.first['description']?['runs'] as List<dynamic>?;
-    if (runs == null) return null;
-    return runs.map((r) => r['text']?.toString() ?? '').join();
+    if (descriptionShelf.isNotEmpty) {
+      final runs =
+          descriptionShelf.first['description']?['runs'] as List<dynamic>?;
+      if (runs != null) {
+        final text = runs.map((r) => r['text']?.toString() ?? '').join();
+        if (text.isNotEmpty) return text;
+      }
+    }
+    final editRuns = traverseList(data, [
+      'musicEditablePlaylistDetailHeaderRenderer',
+      'editHeader',
+      'musicPlaylistEditHeaderRenderer',
+      'description',
+      'runs',
+    ]);
+    if (editRuns.isEmpty) return null;
+    final joined = editRuns
+        .map((r) => r is Map ? r['text']?.toString() ?? '' : '')
+        .join();
+    return joined.isEmpty ? null : joined;
   }
 
   static int _parseVideoCount(List<dynamic> runs) {

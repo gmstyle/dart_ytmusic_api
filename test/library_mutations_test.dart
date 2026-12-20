@@ -885,5 +885,247 @@ void main() {
         expect(parsed.continuation, 'nested_reload');
       },
     );
+
+    test(
+      'editPlaylist batches title, description, privacy and clears description',
+      () async {
+        final ctx = await _createAuthenticatedYt();
+
+        await ctx.yt.editPlaylist(
+          'VLPL_EDIT',
+          title: '  Updated Title  ',
+          description: 'New description',
+          privacy: PlaylistPrivacy.unlisted,
+        );
+        expect(ctx.requests, hasLength(1));
+        expect(ctx.requests[0].path, '/youtubei/v1/browse/edit_playlist');
+        expect(ctx.requests[0].body['playlistId'], 'PL_EDIT');
+        expect(ctx.requests[0].body['actions'], [
+          {
+            'action': 'ACTION_SET_PLAYLIST_NAME',
+            'playlistName': 'Updated Title',
+          },
+          {
+            'action': 'ACTION_SET_PLAYLIST_DESCRIPTION',
+            'playlistDescription': 'New description',
+          },
+          {
+            'action': 'ACTION_SET_PLAYLIST_PRIVACY',
+            'playlistPrivacy': 'UNLISTED',
+          },
+        ]);
+
+        await ctx.yt.editPlaylist('PL_EDIT', description: '');
+        expect(ctx.requests[1].body['actions'], [
+          {
+            'action': 'ACTION_SET_PLAYLIST_DESCRIPTION',
+            'playlistDescription': '',
+          },
+        ]);
+
+        await expectLater(() => ctx.yt.editPlaylist(''), throwsArgumentError);
+        await expectLater(
+          () => ctx.yt.editPlaylist('PL_EDIT', title: '   '),
+          throwsArgumentError,
+        );
+        await expectLater(
+          () => ctx.yt.editPlaylist('PL_EDIT'),
+          throwsArgumentError,
+        );
+      },
+    );
+
+    test(
+      'editPlaylist throws when mutation returns non-succeeded status',
+      () async {
+        final ctx = await _createAuthenticatedYt(
+          responder: (_, _) => {'status': 'STATUS_FAILED'},
+        );
+        await expectLater(
+          () =>
+              ctx.yt.editPlaylist('PL_EDIT', privacy: PlaylistPrivacy.private),
+          throwsException,
+        );
+      },
+    );
+
+    test(
+      'movePlaylistVideo moves before successor, to end, and no-ops on self',
+      () async {
+        final ctx = await _createAuthenticatedYt();
+
+        await ctx.yt.movePlaylistVideo(
+          'VLPL_MOVE',
+          setVideoId: 'SET_B',
+          beforeSetVideoId: 'SET_A',
+        );
+        expect(ctx.requests[0].path, '/youtubei/v1/browse/edit_playlist');
+        expect(ctx.requests[0].body['playlistId'], 'PL_MOVE');
+        expect(ctx.requests[0].body['actions'], [
+          {
+            'action': 'ACTION_MOVE_VIDEO_BEFORE',
+            'setVideoId': 'SET_B',
+            'movedSetVideoIdSuccessor': 'SET_A',
+          },
+        ]);
+
+        await ctx.yt.movePlaylistVideo('PL_MOVE', setVideoId: 'SET_A');
+        expect(ctx.requests[1].body['actions'], [
+          {'action': 'ACTION_MOVE_VIDEO_BEFORE', 'setVideoId': 'SET_A'},
+        ]);
+
+        // Self-move is a no-op.
+        await ctx.yt.movePlaylistVideo(
+          'PL_MOVE',
+          setVideoId: 'SET_A',
+          beforeSetVideoId: 'SET_A',
+        );
+        expect(ctx.requests, hasLength(2));
+
+        await expectLater(
+          () => ctx.yt.movePlaylistVideo('', setVideoId: 'SET_A'),
+          throwsArgumentError,
+        );
+        await expectLater(
+          () => ctx.yt.movePlaylistVideo('PL_MOVE', setVideoId: '  '),
+          throwsArgumentError,
+        );
+      },
+    );
+
+    test(
+      'removeHistoryItem posts feedback token and checks isProcessed',
+      () async {
+        final ctx = await _createAuthenticatedYt(
+          responder: (path, body) {
+            if (path.endsWith('/feedback')) {
+              return {
+                'feedbackResponses': [
+                  {'isProcessed': true},
+                ],
+              };
+            }
+            return {'status': 'STATUS_SUCCEEDED'};
+          },
+        );
+
+        await ctx.yt.removeHistoryItem('  tok_hist_1  ');
+        expect(ctx.requests, hasLength(1));
+        expect(ctx.requests[0].path, '/youtubei/v1/feedback');
+        expect(ctx.requests[0].body['feedbackTokens'], ['tok_hist_1']);
+
+        await expectLater(
+          () => ctx.yt.removeHistoryItem('  '),
+          throwsArgumentError,
+        );
+
+        final unprocessed = await _createAuthenticatedYt(
+          responder: (_, _) => {
+            'feedbackResponses': [
+              {'isProcessed': false},
+            ],
+          },
+        );
+        await expectLater(
+          () => unprocessed.yt.removeHistoryItem('tok_hist_2'),
+          throwsException,
+        );
+
+        final missing = await _createAuthenticatedYt(
+          responder: (_, _) => <String, dynamic>{},
+        );
+        await expectLater(
+          () => missing.yt.removeHistoryItem('tok_hist_3'),
+          throwsException,
+        );
+      },
+    );
+
+    test(
+      'PlaylistParser.parse extracts privacy and fallback description from editHeader',
+      () {
+        final raw = {
+          'contents': {
+            'twoColumnBrowseResultsRenderer': {
+              'tabs': [
+                {
+                  'tabRenderer': {
+                    'content': {
+                      'sectionListRenderer': {
+                        'contents': [
+                          {
+                            'musicEditablePlaylistDetailHeaderRenderer': {
+                              'header': {
+                                'musicResponsiveHeaderRenderer': {
+                                  'title': {
+                                    'runs': [
+                                      {'text': 'My Edited Playlist'},
+                                    ],
+                                  },
+                                  'secondSubtitle': {
+                                    'runs': [
+                                      {'text': '3 tracks'},
+                                    ],
+                                  },
+                                },
+                              },
+                              'editHeader': {
+                                'musicPlaylistEditHeaderRenderer': {
+                                  'privacy': 'UNLISTED',
+                                  'description': {
+                                    'runs': [
+                                      {'text': 'Header '},
+                                      {'text': 'description'},
+                                    ],
+                                  },
+                                },
+                              },
+                            },
+                          },
+                        ],
+                      },
+                    },
+                  },
+                },
+              ],
+            },
+          },
+        };
+
+        final playlist = PlaylistParser.parse(raw, 'VLPL_EDIT_META');
+        expect(playlist.privacy, PlaylistPrivacy.unlisted);
+        expect(playlist.description, 'Header description');
+        expect(playlist.isEditable, isTrue);
+
+        final noPrivacy = PlaylistParser.parse({
+          'contents': {
+            'twoColumnBrowseResultsRenderer': {
+              'tabs': [
+                {
+                  'tabRenderer': {
+                    'content': {
+                      'sectionListRenderer': {
+                        'contents': [
+                          {
+                            'musicResponsiveHeaderRenderer': {
+                              'title': {
+                                'runs': [
+                                  {'text': 'Public Playlist'},
+                                ],
+                              },
+                            },
+                          },
+                        ],
+                      },
+                    },
+                  },
+                },
+              ],
+            },
+          },
+        }, 'VLPL_NO_PRIV');
+        expect(noPrivacy.privacy, isNull);
+      },
+    );
   });
 }

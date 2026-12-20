@@ -185,3 +185,32 @@ bool isMusicVideoType(String? musicVideoType) {
     _ => false,
   };
 }
+
+/// Extracts the `feedbackToken` from a row menu item whose icon is
+/// `REMOVE_FROM_HISTORY`, returning `null` when absent.
+String? extractRemoveFromHistoryToken(dynamic item) {
+  if (item is! Map) return null;
+  for (final entry in traverseList(item, ['menu', 'items'])) {
+    if (entry is! Map) continue;
+    final candidates = <dynamic>[
+      entry['menuServiceItemRenderer'],
+      ...entry.values,
+    ];
+    for (final renderer in candidates) {
+      if (renderer is! Map) continue;
+      if (traverseString(renderer, ['icon', 'iconType']) !=
+          'REMOVE_FROM_HISTORY') {
+        continue;
+      }
+      final token = traverseString(renderer, [
+        'serviceEndpoint',
+        'feedbackEndpoint',
+        'feedbackToken',
+      ]);
+      if (token != null && token.isNotEmpty) {
+        return token;
+      }
+    }
+  }
+  return null;
+}
