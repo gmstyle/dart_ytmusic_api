@@ -1839,6 +1839,10 @@ class YTMusic {
   }
 
   /// Subscribes (`subscribed: true`) or unsubscribes (`subscribed: false`) from an artist channel.
+  ///
+  /// For Official Artist Channels, pass `ArtistFull.channelId`
+  /// (`subscribeButtonRenderer.channelId`) when available, as it may differ
+  /// from `ArtistFull.artistId`.
   Future<void> setArtistSubscription(
     String channelId, {
     required bool subscribed,
@@ -1851,7 +1855,7 @@ class YTMusic {
       subscribed ? 'subscription/subscribe' : 'subscription/unsubscribe',
       body: {
         'channelIds': [normalized],
-        'params': subscribed ? 'EgIIAhgA' : 'CgIIAhgA',
+        if (subscribed) 'params': 'EgIIAhgA',
       },
     );
   }

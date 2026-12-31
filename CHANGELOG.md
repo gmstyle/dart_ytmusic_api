@@ -1,3 +1,9 @@
+## 1.11.1
+
+**Fixes**
+- Omitted `params` from `subscription/unsubscribe` requests in `YTMusic.setArtistSubscription` to match real YouTube Music `unsubscribeEndpoint` payloads (and documented passing `ArtistFull.channelId` for Official Artist Channels).
+- Updated `ArtistParser.parse` to fall back to `subscribeEndpoint.channelIds` and `unsubscribeEndpoint.channelIds` when `subscribeButtonRenderer.channelId` is absent.
+
 ## 1.11.0
 
 **New Features**

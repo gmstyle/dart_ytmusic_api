@@ -322,12 +322,7 @@ class ArtistParser {
       ]),
       totalViews: _extractTotalViews(data),
       description: _extractDescription(data),
-      channelId: traverseString(data, [
-        "header",
-        "subscriptionButton",
-        "subscribeButtonRenderer",
-        "channelId",
-      ]),
+      channelId: _extractSubscriptionChannelId(subButton),
       shuffleId: traverseString(data, [
         "header",
         "playButton",
@@ -342,6 +337,21 @@ class ArtistParser {
       ]),
       isSubscribed: isSubscribed,
     );
+  }
+
+  static String? _extractSubscriptionChannelId(dynamic subButton) {
+    if (subButton is! Map) return null;
+    final direct = subButton['channelId'];
+    if (direct is String && direct.isNotEmpty) return direct;
+    for (final endpointKey in const [
+      'subscribeEndpoint',
+      'unsubscribeEndpoint',
+    ]) {
+      for (final id in traverseList(subButton, [endpointKey, 'channelIds'])) {
+        if (id is String && id.isNotEmpty) return id;
+      }
+    }
+    return null;
   }
 
   static List<dynamic> parseCarouselContents(dynamic carousel) {

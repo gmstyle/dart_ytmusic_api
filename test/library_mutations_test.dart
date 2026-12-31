@@ -97,7 +97,7 @@ void main() {
     });
 
     test(
-      'setArtistSubscription strips MPLA and sends subscribe/unsubscribe params',
+      'setArtistSubscription strips MPLA and omits params on unsubscribe',
       () async {
         final ctx = await _createAuthenticatedYt();
 
@@ -110,7 +110,7 @@ void main() {
 
         expect(ctx.requests[1].path, '/youtubei/v1/subscription/unsubscribe');
         expect(ctx.requests[1].body['channelIds'], ['UC_artist_1']);
-        expect(ctx.requests[1].body['params'], 'CgIIAhgA');
+        expect(ctx.requests[1].body.containsKey('params'), isFalse);
       },
     );
 

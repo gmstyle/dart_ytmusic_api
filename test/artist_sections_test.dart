@@ -219,5 +219,57 @@ void main() {
       expect(artist.albumsMore, isNull);
       expect(artist.videosMore, isNull);
     });
+
+    test(
+      'extracts subscription channelId distinct from artistId and falls back to unsubscribeEndpoint',
+      () {
+        final directRaw = _fixture('artist_sections_mariah.json');
+        final direct = ArtistParser.parse(
+          directRaw,
+          'UCKRnq8aBOCanYlffje7HyvA',
+        );
+        expect(direct.channelId, 'UCurpiDXSkcUbgdMwHNZkrCg');
+        expect(direct.channelId, isNot(direct.artistId));
+
+        final fallbackRaw = {
+          'header': {
+            'title': {'text': 'Fallback Artist'},
+            'subscriptionButton': {
+              'subscribeButtonRenderer': {
+                'subscribed': true,
+                'serviceEndpoints': [
+                  {
+                    'signalServiceEndpoint': {
+                      'actions': [
+                        {
+                          'openPopupAction': {
+                            'popup': {
+                              'confirmDialogRenderer': {
+                                'confirmButton': {
+                                  'buttonRenderer': {
+                                    'serviceEndpoint': {
+                                      'unsubscribeEndpoint': {
+                                        'channelIds': ['UC_fallback_oac'],
+                                      },
+                                    },
+                                  },
+                                },
+                              },
+                            },
+                          },
+                        },
+                      ],
+                    },
+                  },
+                ],
+              },
+            },
+          },
+        };
+        final fallback = ArtistParser.parse(fallbackRaw, 'UC_browse_id');
+        expect(fallback.channelId, 'UC_fallback_oac');
+        expect(fallback.isSubscribed, isTrue);
+      },
+    );
   });
 }
